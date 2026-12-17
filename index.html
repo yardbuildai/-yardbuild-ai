@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#062b4d">
+  <meta name="description" content="YARD BUILD AI — Smart Building Solutions. Repair, modernisation and intelligent property solutions in Cyprus.">
+  <title>YARD BUILD AI — Smart Building Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="YARD BUILD AI home"><img src="/assets/yard-build-ai-logo.svg" alt="YARD BUILD AI — Smart Building Solutions"></a>
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a class="active" href="#home" data-i18n="navHome">Home</a>
+      <a href="#services" data-i18n="navServices">Services</a>
+      <a href="#process" data-i18n="navProjects">Projects</a>
+      <a href="#about" data-i18n="navAbout">About</a>
+      <a href="#contact" data-i18n="navContact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <label class="language-picker"><span class="sr-only">Language</span><select id="language"><option value="en">EN</option><option value="ru">RU</option><option value="el">EL</option><option value="de">DE</option><option value="ro">RO</option></select></label>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Approved point 1: the hero composition only. The rest of the website remains its own sections. -->
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="eyebrow">SMART BUILDING SOLUTIONS · CYPRUS</p>
+        <h1 data-i18n="headline">Repair and modernisation<br><span class="hero-highlight">of your property</span></h1>
+        <p class="hero-intro" data-i18n="intro">Complete solutions from diagnosis to the finished result.</p>
+        <ul class="benefits">
+          <li data-i18n="benefit1">Renovation and finishing</li>
+          <li data-i18n="benefit2">Modernisation and renewal</li>
+          <li data-i18n="benefit3">Engineering systems</li>
+          <li data-i18n="benefit4">Energy efficiency improvements</li>
+          <li data-i18n="benefit5">Smart solutions (AI)</li>
+        </ul>
+      </div>
+
+      <div class="hero-gallery" aria-label="Property renovation before and after">
+        <div class="gallery-before"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=90" alt="Property before renovation"></div>
+        <div class="gallery-after"><img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1400&q=90" alt="Renovated modern property"></div>
+        <div class="gallery-divider" aria-hidden="true"></div>
+        <div class="gallery-arrow" aria-hidden="true">❯❯❯</div>
+      </div>
+
+      <div class="hero-actions">
+        <label class="button button-upload" for="propertyPhotos"><span class="upload-icon" aria-hidden="true">⇧</span><span data-i18n="upload">Upload property photos</span></label>
+        <input id="propertyPhotos" type="file" accept="image/*" multiple hidden>
+        <a class="button button-orange" href="#ai"><span data-i18n="aiButton">AI Consultant</span><span class="chat-bubble" aria-hidden="true">•••</span></a>
+      </div>
+      <p class="upload-note" data-i18n="uploadNote">Start without registration.</p>
+      <div class="upload-preview" id="uploadPreview" aria-live="polite"></div>
+    </section>
+
+    <section class="section services" id="services">
+      <div class="section-heading"><p class="eyebrow" data-i18n="servicesEyebrow">WHAT WE DO</p><h2 data-i18n="servicesTitle">Solutions for your property.</h2><p data-i18n="servicesIntro">Repair, improvement and extending the useful life of buildings.</p></div>
+      <div class="service-grid">
+        <article class="service-card"><span>01</span><h3 data-i18n="service1">Renovation & finishing</h3><p data-i18n="service1Text">Interior repairs, upgrades and finishing works.</p></article>
+        <article class="service-card"><span>02</span><h3 data-i18n="service2">Facade & concrete restoration</h3><p data-i18n="service2Text">Repair of visible deterioration and damaged surfaces.</p></article>
+        <article class="service-card"><span>03</span><h3 data-i18n="service3">Roofing & waterproofing</h3><p data-i18n="service3Text">Practical responses to leaks, moisture and weather exposure.</p></article>
+        <article class="service-card"><span>04</span><h3 data-i18n="service4">Modernisation & maintenance</h3><p data-i18n="service4Text">Improvements that help properties work better over time.</p></article>
+      </div>
+    </section>
+
+    <section class="ai-strip" id="ai"><div><p class="eyebrow" data-i18n="aiEyebrow">START WITH A QUESTION</p><h2 data-i18n="aiTitle">Not sure where to begin?</h2><p data-i18n="aiText">Tell us what you want to improve or share photos. The AI consultant will help organise the next steps.</p></div><a class="button button-orange" href="mailto:hello@yardbuildai.online?subject=AI%20Consultation" data-i18n="aiStart">Start a consultation</a></section>
+
+    <section class="section process" id="process"><div class="section-heading"><p class="eyebrow" data-i18n="processEyebrow">A SIMPLE PROCESS</p><h2 data-i18n="processTitle">From a question to a clear plan.</h2></div><div class="steps"><div><b>01</b><h3 data-i18n="step1">Share the situation</h3><p data-i18n="step1Text">Describe the issue or upload property photos.</p></div><div><b>02</b><h3 data-i18n="step2">Explore the options</h3><p data-i18n="step2Text">Clarify needs and priorities with a consultant.</p></div><div><b>03</b><h3 data-i18n="step3">Talk to our team</h3><p data-i18n="step3Text">Send an enquiry for review by our team.</p></div></div></section>
+
+    <section class="contact-band" id="about"><div><p class="eyebrow">YARD BUILD AI</p><h2 data-i18n="aboutTitle">Smart thinking. Practical building solutions.</h2></div><a class="button button-light" href="mailto:hello@yardbuildai.online" id="contact" data-i18n="contactButton">Contact the team</a></section>
+  </main>
+  <footer><img src="/assets/yard-build-ai-logo.svg" alt="YARD BUILD AI"><span>© <span id="year"></span> YARD BUILD AI</span><span data-i18n="footerLine">Smart Building Solutions · Cyprus</span></footer>
+  <script src="/app.js"></script>
+</body>
+</html>
