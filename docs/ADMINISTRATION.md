@@ -4,47 +4,50 @@
 - Work against the `test` branch and TEST Cloudflare resources only.
 - Do not modify the approved public-site logo or visual design.
 - Production D1, R2, secrets and deployment remain untouched.
-- The current repository is a static frontend prototype. It has no Worker API, D1/R2 binding, live AI integration, customer authentication or admin authentication yet.
+- The current public website is a static frontend prototype; admin authentication is being added through Pages Functions.
+
+## TEST database compatibility
+The bound TEST D1 database already contains legacy tables named `users`, `sessions` and `audit_log` with a different schema. Do not apply `0001_admin_foundation.sql` to that database.
+Use only `migrations/0002_admin_auth_additive.sql` for the current TEST setup. It creates separate `admin_*` tables and does not alter or delete existing data or tables.
 
 ## Administrator bootstrap
 - Initial super-admin invitation target: `t35794562262@gmail.com`.
-- The address is stored as a **pending allowlist invitation**, not as an active account.
-- Activation must require a verified one-time email challenge and server-side allowlist check.
+- The address is stored as a pending allowlist invitation, not as an active account.
+- First successful OTP verification activates the allowlist entry.
 - Never grant admin privileges from a client-supplied role, email field or localStorage value.
 - No passwords, OTP codes, API keys or session tokens may be stored in source control.
 
-## Proposed admin areas
-1. Dashboard — system health and counts.
-2. Enquiries — incoming requests, status, assignment and notes.
-3. Customers — verified accounts and account status.
-4. AI conversations — metadata and safe operational review; avoid exposing private content by default.
-5. Photos — R2 metadata, scan state and controlled access.
-6. Team & roles — least-privilege staff permissions.
-7. Language QA — coverage and missing translation checks.
-8. System tests — automated API checks and manual device/browser test records.
-9. Security & audit — login events, denied actions, admin activity and retention.
-10. Settings — integrations and environment status (secrets never displayed).
+## TEST Pages Functions environment variables
+Configure these only in the TEST Pages project:
+- `RESEND_API_KEY` — TEST Resend API key.
+- `ADMIN_FROM_EMAIL` — verified sender address, e.g. the approved YARD BUILD AI sender on the configured domain.
+- `AUTH_SECRET` — long random secret used to HMAC OTP values.
 
-## Initial D1 schema
-See `migrations/0001_admin_foundation.sql`. It defines users, pending admin allowlist, one-time auth challenges, hashed sessions, enquiries, AI conversation metadata, photo metadata and audit events.
+Do not put secret values in GitHub files or send them in chat. Production secrets must remain separate.
+
+## Implemented admin authentication endpoints
+- `POST /api/admin/request-code` — sends a 6-digit email code to an allowlisted address; code expires in 10 minutes.
+- `POST /api/admin/verify-code` — verifies the code, activates a pending allowlist invitation, and issues an 8-hour HttpOnly/Secure/SameSite session cookie.
+- `GET /api/admin/session` — returns the current authenticated administrator.
+- `POST /api/admin/logout` — revokes the current session.
+
+OTP hashes and session hashes are stored in D1. OTP attempts are limited to five per challenge and requests are limited to five per address per 15 minutes. Authentication events are written to `admin_audit_events`.
 
 ## Security requirements before activation
-- Use Cloudflare Worker endpoints; no direct D1 access from the browser.
-- Hash OTPs and session identifiers; short OTP expiry, attempt limits and rate limits.
-- Send OTP through a configured mail provider; never log OTP values.
-- Use Secure, HttpOnly, SameSite cookies; CSRF protection for state-changing requests.
-- Check admin allowlist and role on every protected API request.
+- Keep the TEST D1 and TEST R2 bindings isolated from production.
+- Use Secure, HttpOnly, SameSite cookies; short OTP expiry, attempt limits and request limits.
+- Check the server-side allowlist and role for every protected API request.
+- Never log OTP values or session tokens.
 - Hash or minimize IP data in audit records; define retention and privacy notices.
 - Validate file type, size and ownership; private R2 objects, signed short-lived access URLs.
 - Keep TEST and PRODUCTION databases, buckets, secrets and mail credentials separate.
 
 ## Next implementation sequence
-1. Confirm TEST Cloudflare Pages project and create/verify a dedicated TEST D1 database and private R2 bucket.
-2. Bind TEST resources to a Worker/Pages Functions API.
-3. Apply the migration to TEST D1 only.
-4. Implement email OTP admin login and session middleware.
-5. Build the admin UI behind server-side authorization.
-6. Add enquiries/photo/AI APIs as each customer-facing feature is implemented.
-7. Add automated checks and a manual desktop/mobile test matrix.
+1. Apply `0002_admin_auth_additive.sql` to TEST D1 only.
+2. Configure the three TEST environment variables above.
+3. Verify OTP delivery, login, session persistence and logout on the TEST site.
+4. Add protected admin UI and authorization middleware for each admin API.
+5. Add enquiries, customer, photo and AI operations.
+6. Add automated checks and a manual desktop/mobile test matrix.
 
-Do not expose an admin route as a security boundary until the server-side authentication middleware is live.
+Do not expose an admin route as a security boundary until server-side authorization is live.
