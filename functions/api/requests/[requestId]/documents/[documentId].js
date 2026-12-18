@@ -27,7 +27,7 @@ export async function onRequestGet({ request, env, params }) {
   try {
     const encrypted = new Uint8Array(await object.arrayBuffer());
     const plain = await decryptDocument(encrypted, env.AUTH_SECRET);
-    const encodedName = encodeURIComponent(document.file_name).replace(/['()]/g, escape);
+    const encodedName = encodeURIComponent(document.file_name).replace(/['()]/g, (char) => '%' + char.charCodeAt(0).toString(16).toUpperCase());
     return new Response(plain, {
       headers: {
         "Content-Type": document.mime_type,
