@@ -59,3 +59,17 @@
 /* Keep customer request form fields stacked consistently */
 .request-create-form{grid-template-columns:1fr}
 .request-create-form label,.request-create-form input,.request-create-form textarea,.request-create-form button{grid-column:1}
+
+/* Private attachments inside customer requests */
+.request-documents{margin:14px 0 18px;padding:13px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}
+.request-documents .messages-heading{margin:0 0 9px}
+.request-documents-list{display:grid;gap:7px}
+.request-document-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.request-document-row span{min-width:0;overflow-wrap:anywhere;font-size:12px;font-weight:700}
+.request-document-row small{color:#16804a;font-size:10px;font-weight:700}
+.request-document-row a{color:#a84b08;font-size:11px;font-weight:800;text-decoration:underline;white-space:nowrap}
+.upload-document-form{display:grid;gap:9px;margin-top:12px}
+.upload-document-form label{font-size:11px;font-weight:700;color:var(--muted)}
+.upload-document-form input{width:100%;font:12px 'DM Sans',Arial,sans-serif;color:var(--ink)}
+.upload-document-form button{justify-self:start}
+@media(max-width:520px){.request-document-row{grid-template-columns:1fr auto}.request-document-row small{grid-column:1}.request-document-row a{grid-column:2;grid-row:1/3}}
