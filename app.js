@@ -7,19 +7,19 @@ ro:{navAccount:"Contul meu",accountPending:"Accesul la cont va fi disponibil în
 };
 Object.assign(translations.en,{
 requestsEyebrow:"CUSTOMER AREA",requestsEmpty:"You have not created any requests yet.",requestsTitle:"My requests",refreshRequests:"Refresh",newRequestTitle:"Create a new request",requestTitleLabel:"Subject",requestDescriptionLabel:"Describe what you need",createRequest:"Send request",requestsListTitle:"Your requests",requestsLoading:"Loading requests…",requestsEmpty:"You have not created any requests yet.",selectRequest:"Select a request to view its details and messages.",backToRequests:"Back to list",conversationTitle:"Conversation",messageLabel:"Your message",sendMessage:"Send message",closedRequestNote:"This request is closed. You cannot send new messages.",statusOpen:"Open",statusInProgress:"In progress",statusWaiting:"Waiting for your reply",statusClosed:"Closed",requestCreated:"Your request has been sent.",messageSent:"Your message has been sent.",loadFailed:"Could not load requests. Please try again.",requestFailed:"Could not create the request.",messageFailed:"Could not send the message.",emptyMessage:"Write a message before sending.",requestDate:"Created"
-});
+,photoPreview:"Photo preview",previewUnavailable:"Preview unavailable"});
 Object.assign(translations.ru,{
 requestsEyebrow:"ЛИЧНЫЙ КАБИНЕТ",requestsEmpty:"Вы пока не создали ни одного обращения.",requestsTitle:"Мои обращения",refreshRequests:"Обновить",newRequestTitle:"Создать новое обращение",requestTitleLabel:"Тема обращения",requestDescriptionLabel:"Опишите, что вам требуется",createRequest:"Отправить обращение",requestsListTitle:"Ваши обращения",requestsLoading:"Загрузка обращений…",requestsEmpty:"Вы пока не создали ни одного обращения.",selectRequest:"Выберите обращение, чтобы посмотреть подробности и переписку.",backToRequests:"К списку",conversationTitle:"Переписка",messageLabel:"Ваше сообщение",sendMessage:"Отправить сообщение",closedRequestNote:"Обращение закрыто. Отправка новых сообщений недоступна.",statusOpen:"Открыто",statusInProgress:"В работе",statusWaiting:"Ожидается ваш ответ",statusClosed:"Закрыто",requestCreated:"Ваше обращение отправлено.",messageSent:"Сообщение отправлено.",loadFailed:"Не удалось загрузить обращения. Попробуйте ещё раз.",requestFailed:"Не удалось создать обращение.",messageFailed:"Не удалось отправить сообщение.",emptyMessage:"Сначала напишите сообщение.",requestDate:"Создано"
-});
+,photoPreview:"Предпросмотр фотографии",previewUnavailable:"Предпросмотр недоступен"});
 Object.assign(translations.el,{
 requestsEyebrow:"ΠΕΡΙΟΧΗ ΠΕΛΑΤΗ",requestsEmpty:"Δεν έχετε δημιουργήσει ακόμη αιτήματα.",requestsTitle:"Τα αιτήματά μου",refreshRequests:"Ανανέωση",newRequestTitle:"Δημιουργία νέου αιτήματος",requestTitleLabel:"Θέμα",requestDescriptionLabel:"Περιγράψτε τι χρειάζεστε",createRequest:"Αποστολή αιτήματος",requestsListTitle:"Τα αιτήματά σας",requestsLoading:"Φόρτωση αιτημάτων…",requestsEmpty:"Δεν έχετε δημιουργήσει ακόμη αιτήματα.",selectRequest:"Επιλέξτε ένα αίτημα για να δείτε λεπτομέρειες και μηνύματα.",backToRequests:"Επιστροφή στη λίστα",conversationTitle:"Συνομιλία",messageLabel:"Το μήνυμά σας",sendMessage:"Αποστολή μηνύματος",closedRequestNote:"Το αίτημα έχει κλείσει. Δεν μπορείτε να στείλετε νέα μηνύματα.",statusOpen:"Ανοιχτό",statusInProgress:"Σε εξέλιξη",statusWaiting:"Αναμένεται η απάντησή σας",statusClosed:"Κλειστό",requestCreated:"Το αίτημά σας στάλθηκε.",messageSent:"Το μήνυμά σας στάλθηκε.",loadFailed:"Δεν ήταν δυνατή η φόρτωση των αιτημάτων.",requestFailed:"Δεν ήταν δυνατή η δημιουργία του αιτήματος.",messageFailed:"Δεν ήταν δυνατή η αποστολή του μηνύματος.",emptyMessage:"Γράψτε ένα μήνυμα πριν από την αποστολή.",requestDate:"Δημιουργήθηκε"
-});
+,photoPreview:"Προεπισκόπηση φωτογραφίας",previewUnavailable:"Η προεπισκόπηση δεν είναι διαθέσιμη"});
 Object.assign(translations.de,{
 requestsEyebrow:"KUNDENBEREICH",requestsEmpty:"Sie haben noch keine Anfragen erstellt.",requestsTitle:"Meine Anfragen",refreshRequests:"Aktualisieren",newRequestTitle:"Neue Anfrage erstellen",requestTitleLabel:"Betreff",requestDescriptionLabel:"Beschreiben Sie Ihr Anliegen",createRequest:"Anfrage senden",requestsListTitle:"Ihre Anfragen",requestsLoading:"Anfragen werden geladen…",requestsEmpty:"Sie haben noch keine Anfragen erstellt.",selectRequest:"Wählen Sie eine Anfrage, um Details und Nachrichten zu sehen.",backToRequests:"Zurück zur Liste",conversationTitle:"Nachrichtenverlauf",messageLabel:"Ihre Nachricht",sendMessage:"Nachricht senden",closedRequestNote:"Diese Anfrage ist geschlossen. Sie können keine neuen Nachrichten senden.",statusOpen:"Offen",statusInProgress:"In Bearbeitung",statusWaiting:"Ihre Antwort wird erwartet",statusClosed:"Geschlossen",requestCreated:"Ihre Anfrage wurde gesendet.",messageSent:"Ihre Nachricht wurde gesendet.",loadFailed:"Anfragen konnten nicht geladen werden.",requestFailed:"Die Anfrage konnte nicht erstellt werden.",messageFailed:"Die Nachricht konnte nicht gesendet werden.",emptyMessage:"Bitte schreiben Sie zuerst eine Nachricht.",requestDate:"Erstellt"
-});
+,photoPreview:"Fotovorschau",previewUnavailable:"Vorschau nicht verfügbar"});
 Object.assign(translations.ro,{
 requestsEyebrow:"ZONA CLIENTULUI",requestsEmpty:"Nu ați creat încă nicio solicitare.",requestsTitle:"Solicitările mele",refreshRequests:"Reîmprospătare",newRequestTitle:"Creează o solicitare nouă",requestTitleLabel:"Subiect",requestDescriptionLabel:"Descrieți de ce aveți nevoie",createRequest:"Trimite solicitarea",requestsListTitle:"Solicitările dvs.",requestsLoading:"Se încarcă solicitările…",requestsEmpty:"Nu ați creat încă nicio solicitare.",selectRequest:"Selectați o solicitare pentru a vedea detaliile și mesajele.",backToRequests:"Înapoi la listă",conversationTitle:"Conversație",messageLabel:"Mesajul dvs.",sendMessage:"Trimite mesajul",closedRequestNote:"Această solicitare este închisă. Nu puteți trimite mesaje noi.",statusOpen:"Deschisă",statusInProgress:"În lucru",statusWaiting:"Se așteaptă răspunsul dvs.",statusClosed:"Închisă",requestCreated:"Solicitarea a fost trimisă.",messageSent:"Mesajul a fost trimis.",loadFailed:"Solicitările nu au putut fi încărcate.",requestFailed:"Solicitarea nu a putut fi creată.",messageFailed:"Mesajul nu a putut fi trimis.",emptyMessage:"Scrieți un mesaj înainte de trimitere.",requestDate:"Creată"
-});
+,photoPreview:"Previzualizare fotografie",previewUnavailable:"Previzualizarea nu este disponibilă"});
 
 
 Object.assign(translations.en,{documentsTitle:"Attachments",documentsEmpty:"No files attached yet.",documentChoose:"Choose a photo or PDF (max 10 MB)",documentUpload:"Upload file",documentUploading:"Uploading and encrypting…",documentUploaded:"File uploaded and encrypted.",documentUploadFailed:"Could not upload the file.",documentEncrypted:"Encrypted",documentDownload:"Download"});
@@ -57,6 +57,7 @@ const requestDetail=document.getElementById('requestDetail');
 const requestDetailEmpty=document.getElementById('requestDetailEmpty');
 const requestMessages=document.getElementById('requestMessages');
 let activeRequestId=null;
+const attachmentPreviewUrls=new Set();
 const tr=(key)=>((translations[document.documentElement.lang]||translations.en)[key]||translations.en[key]||key);
 const showRequestsMessage=(message,isError=false)=>{requestsMessage.textContent=message;requestsMessage.classList.toggle('error',isError)};
 const statusKey=(status)=>status==='in_progress'?'statusInProgress':status==='waiting_customer'?'statusWaiting':status==='closed'?'statusClosed':'statusOpen';
@@ -91,14 +92,30 @@ async function openCustomerRequest(id){
   document.getElementById('detailDescription').textContent=data.request.description;
   const status=document.getElementById('detailStatus');status.textContent=tr(statusKey(data.request.status));status.className='request-status '+data.request.status;
   const documentList=document.getElementById('requestDocuments');documentList.replaceChildren();
+  attachmentPreviewUrls.forEach(url=>URL.revokeObjectURL(url));attachmentPreviewUrls.clear();
   const attachedFiles=Array.isArray(data.documents)?data.documents:[];
   if(!attachedFiles.length){const empty=document.createElement('p');empty.className='request-empty';empty.textContent=tr('documentsEmpty');documentList.append(empty)}
   attachedFiles.forEach(file=>{
+   const card=document.createElement('article');card.className='request-document-card';
+   const imageFile=String(file.mime_type||'').startsWith('image/');
+   if(imageFile){
+    const preview=document.createElement('div');preview.className='request-document-preview';
+    const loading=document.createElement('span');loading.className='request-preview-loading';loading.textContent=tr('photoPreview');preview.append(loading);card.append(preview);
+    fetch('/api/requests/'+encodeURIComponent(id)+'/documents/'+encodeURIComponent(file.id),{credentials:'same-origin'})
+     .then(response=>{if(!response.ok)throw new Error('preview');return response.blob()})
+     .then(blob=>{
+      if(!documentList.contains(card))return;
+      const url=URL.createObjectURL(blob);attachmentPreviewUrls.add(url);
+      const open=document.createElement('a');open.className='request-preview-open';open.href=url;open.target='_blank';open.rel='noopener noreferrer';open.setAttribute('aria-label',tr('photoPreview')+': '+file.file_name);
+      const img=document.createElement('img');img.src=url;img.alt=file.file_name;img.loading='lazy';open.append(img);preview.replaceChildren(open);
+     })
+     .catch(()=>{if(documentList.contains(card)){loading.textContent=tr('previewUnavailable');loading.classList.add('error')}});
+   }
    const row=document.createElement('div');row.className='request-document-row';
    const name=document.createElement('span');name.textContent=file.file_name;
    const state=document.createElement('small');state.textContent=tr('documentEncrypted');
    const link=document.createElement('a');link.href='/api/requests/'+encodeURIComponent(id)+'/documents/'+encodeURIComponent(file.id);link.textContent=tr('documentDownload');link.setAttribute('download',file.file_name);
-   row.append(name,state,link);documentList.append(row);
+   row.append(name,state,link);card.append(row);documentList.append(card);
   });
   requestMessages.replaceChildren();
   (data.messages||[]).forEach(item=>{
