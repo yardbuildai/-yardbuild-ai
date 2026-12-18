@@ -55,3 +55,7 @@
 .account-text-button{border:0;background:transparent;color:#a84b08;font:700 12px 'DM Sans',Arial;cursor:pointer;padding:7px 0}
 .account-message.error{color:#b42318}
 @media(max-width:700px){.request-create-form{grid-template-columns:1fr}.request-create-form label[for="requestDescription"],.request-create-form textarea,.request-create-form button,.request-create-form h4{grid-column:1}.request-columns{grid-template-columns:1fr}.workspace-heading h3{font-size:22px}.request-detail-heading{flex-wrap:wrap}}
+
+/* Keep customer request form fields stacked consistently */
+.request-create-form{grid-template-columns:1fr}
+.request-create-form label,.request-create-form input,.request-create-form textarea,.request-create-form button{grid-column:1}
