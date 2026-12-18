@@ -21,6 +21,13 @@ Object.assign(translations.ro,{
 requestsEyebrow:"ZONA CLIENTULUI",requestsEmpty:"Nu ați creat încă nicio solicitare.",requestsTitle:"Solicitările mele",refreshRequests:"Reîmprospătare",newRequestTitle:"Creează o solicitare nouă",requestTitleLabel:"Subiect",requestDescriptionLabel:"Descrieți de ce aveți nevoie",createRequest:"Trimite solicitarea",requestsListTitle:"Solicitările dvs.",requestsLoading:"Se încarcă solicitările…",requestsEmpty:"Nu ați creat încă nicio solicitare.",selectRequest:"Selectați o solicitare pentru a vedea detaliile și mesajele.",backToRequests:"Înapoi la listă",conversationTitle:"Conversație",messageLabel:"Mesajul dvs.",sendMessage:"Trimite mesajul",closedRequestNote:"Această solicitare este închisă. Nu puteți trimite mesaje noi.",statusOpen:"Deschisă",statusInProgress:"În lucru",statusWaiting:"Se așteaptă răspunsul dvs.",statusClosed:"Închisă",requestCreated:"Solicitarea a fost trimisă.",messageSent:"Mesajul a fost trimis.",loadFailed:"Solicitările nu au putut fi încărcate.",requestFailed:"Solicitarea nu a putut fi creată.",messageFailed:"Mesajul nu a putut fi trimis.",emptyMessage:"Scrieți un mesaj înainte de trimitere.",requestDate:"Creată"
 });
 
+
+Object.assign(translations.en,{documentsTitle:"Attachments",documentsEmpty:"No files attached yet.",documentChoose:"Choose a photo or PDF (max 10 MB)",documentUpload:"Upload file",documentUploading:"Uploading and encrypting…",documentUploaded:"File uploaded and encrypted.",documentUploadFailed:"Could not upload the file.",documentEncrypted:"Encrypted",documentDownload:"Download"});
+Object.assign(translations.ru,{documentsTitle:"Файлы и фотографии",documentsEmpty:"Файлы пока не прикреплены.",documentChoose:"Выберите фото или PDF (максимум 10 МБ)",documentUpload:"Загрузить файл",documentUploading:"Загрузка и шифрование…",documentUploaded:"Файл загружен и зашифрован.",documentUploadFailed:"Не удалось загрузить файл.",documentEncrypted:"Зашифровано",documentDownload:"Скачать"});
+Object.assign(translations.el,{documentsTitle:"Συνημμένα",documentsEmpty:"Δεν υπάρχουν ακόμη συνημμένα αρχεία.",documentChoose:"Επιλέξτε φωτογραφία ή PDF (έως 10 MB)",documentUpload:"Μεταφόρτωση αρχείου",documentUploading:"Μεταφόρτωση και κρυπτογράφηση…",documentUploaded:"Το αρχείο μεταφορτώθηκε και κρυπτογραφήθηκε.",documentUploadFailed:"Δεν ήταν δυνατή η μεταφόρτωση του αρχείου.",documentEncrypted:"Κρυπτογραφημένο",documentDownload:"Λήψη"});
+Object.assign(translations.de,{documentsTitle:"Anhänge",documentsEmpty:"Noch keine Dateien angehängt.",documentChoose:"Foto oder PDF auswählen (max. 10 MB)",documentUpload:"Datei hochladen",documentUploading:"Wird hochgeladen und verschlüsselt…",documentUploaded:"Datei wurde hochgeladen und verschlüsselt.",documentUploadFailed:"Die Datei konnte nicht hochgeladen werden.",documentEncrypted:"Verschlüsselt",documentDownload:"Herunterladen"});
+Object.assign(translations.ro,{documentsTitle:"Fișiere atașate",documentsEmpty:"Nu există încă fișiere atașate.",documentChoose:"Alegeți o fotografie sau un PDF (max. 10 MB)",documentUpload:"Încarcă fișierul",documentUploading:"Se încarcă și se criptează…",documentUploaded:"Fișierul a fost încărcat și criptat.",documentUploadFailed:"Fișierul nu a putut fi încărcat.",documentEncrypted:"Criptat",documentDownload:"Descarcă"});
+
 const languageSelect=document.getElementById('language');
 function setLanguage(lang){const dict=translations[lang]||translations.en;document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(dict[key]!==undefined)el.innerHTML=dict[key]});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(dict[key])el.placeholder=dict[key]});localStorage.setItem('yb-language',lang);languageSelect.value=lang}
 const saved=localStorage.getItem('yb-language');const browser=(navigator.language||'en').slice(0,2);setLanguage(saved|| (translations[browser]?browser:'en'));languageSelect.addEventListener('change',e=>setLanguage(e.target.value));
@@ -83,6 +90,16 @@ async function openCustomerRequest(id){
   document.getElementById('detailTitle').textContent=data.request.title;
   document.getElementById('detailDescription').textContent=data.request.description;
   const status=document.getElementById('detailStatus');status.textContent=tr(statusKey(data.request.status));status.className='request-status '+data.request.status;
+  const documentList=document.getElementById('requestDocuments');documentList.replaceChildren();
+  const attachedFiles=Array.isArray(data.documents)?data.documents:[];
+  if(!attachedFiles.length){const empty=document.createElement('p');empty.className='request-empty';empty.textContent=tr('documentsEmpty');documentList.append(empty)}
+  attachedFiles.forEach(file=>{
+   const row=document.createElement('div');row.className='request-document-row';
+   const name=document.createElement('span');name.textContent=file.file_name;
+   const state=document.createElement('small');state.textContent=tr('documentEncrypted');
+   const link=document.createElement('a');link.href='/api/requests/'+encodeURIComponent(id)+'/documents/'+encodeURIComponent(file.id);link.textContent=tr('documentDownload');link.setAttribute('download',file.file_name);
+   row.append(name,state,link);documentList.append(row);
+  });
   requestMessages.replaceChildren();
   (data.messages||[]).forEach(item=>{
    const bubble=document.createElement('article');bubble.className='message-bubble '+(item.sender_type==='customer'?'from-customer':'from-team');
@@ -93,6 +110,7 @@ async function openCustomerRequest(id){
   });
   const closed=data.request.status==='closed';
   document.getElementById('newMessageForm').hidden=closed;
+  document.getElementById('uploadDocumentForm').hidden=closed;
   document.getElementById('closedRequestNote').hidden=!closed;
   requestDetailEmpty.hidden=true;requestDetail.hidden=false;
   await loadCustomerRequests();
@@ -115,6 +133,21 @@ document.getElementById('newMessageForm').addEventListener('submit',async event=
   const data=await response.json();if(!response.ok)throw new Error(data.error||tr('messageFailed'));
   input.value='';showRequestsMessage(tr('messageSent'));await openCustomerRequest(activeRequestId);
  }catch(error){showRequestsMessage(error.message||tr('messageFailed'),true)}finally{button.disabled=false}
+});
+document.getElementById('uploadDocumentForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(!activeRequestId)return;
+ const form=event.currentTarget;const input=document.getElementById('requestDocument');const file=input.files&&input.files[0];
+ if(!file)return;
+ const button=form.querySelector('button[type="submit"]');const message=document.getElementById('documentUploadMessage');
+ button.disabled=true;message.textContent=tr('documentUploading');message.classList.remove('error');
+ try{
+  const body=new FormData();body.append('file',file,file.name);
+  const response=await fetch('/api/requests/'+encodeURIComponent(activeRequestId)+'/documents',{method:'POST',credentials:'same-origin',body});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||tr('documentUploadFailed'));
+  input.value='';message.textContent=tr('documentUploaded');await openCustomerRequest(activeRequestId);
+  document.getElementById('documentUploadMessage').textContent=tr('documentUploaded');
+ }catch(error){message.textContent=error.message||tr('documentUploadFailed');message.classList.add('error')}
+ finally{button.disabled=false}
 });
 document.getElementById('refreshRequests').addEventListener('click',loadCustomerRequests);
 document.getElementById('backToRequests').addEventListener('click',()=>{requestDetail.hidden=true;requestDetailEmpty.hidden=false;activeRequestId=null;loadCustomerRequests()});
