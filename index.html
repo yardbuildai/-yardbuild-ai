@@ -109,6 +109,10 @@
               <input id="newRequestFiles" name="files" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple>
               <small data-i18n="requestAttachmentsHint">You can select several JPG, PNG, WEBP or PDF files. Maximum 10 MB per file.</small>
             </div>
+              <div id="requestUploadProgress" class="request-upload-progress" hidden>
+                <div class="request-upload-progress-track"><progress id="requestUploadProgressBar" max="100" value="0"></progress></div>
+                <span id="requestUploadProgressLabel" role="status" aria-live="polite"></span>
+              </div>
               <button class="button button-orange" type="submit" data-i18n="createRequest">Send request</button>
             </form>
             <p id="requestsMessage" class="account-message" role="status" aria-live="polite"></p>
