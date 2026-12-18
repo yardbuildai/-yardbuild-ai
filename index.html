@@ -117,6 +117,16 @@
                 <div id="requestDetail" hidden>
                   <div class="request-detail-heading"><div><span id="detailStatus" class="request-status"></span><h4 id="detailTitle"></h4></div><button id="backToRequests" class="account-text-button" type="button" data-i18n="backToRequests">Back to list</button></div>
                   <p id="detailDescription" class="request-description"></p>
+                  <section class="request-documents">
+                    <div class="messages-heading" data-i18n="documentsTitle">Attachments</div>
+                    <div id="requestDocuments" class="request-documents-list"><p class="request-empty" data-i18n="documentsEmpty">No files attached yet.</p></div>
+                    <form id="uploadDocumentForm" class="upload-document-form">
+                      <label for="requestDocument" data-i18n="documentChoose">Choose a photo or PDF (max 10 MB)</label>
+                      <input id="requestDocument" name="file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+                      <button class="button button-orange" type="submit" data-i18n="documentUpload">Upload file</button>
+                    </form>
+                    <p id="documentUploadMessage" class="account-message" role="status" aria-live="polite"></p>
+                  </section>
                   <div class="messages-heading" data-i18n="conversationTitle">Conversation</div>
                   <div id="requestMessages" class="request-messages"></div>
                   <form id="newMessageForm" class="new-message-form">
