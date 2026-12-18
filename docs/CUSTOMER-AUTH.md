@@ -35,3 +35,13 @@ Codes expire after 10 minutes. A challenge permits at most five attempts. Reques
 After the migration and TEST environment variables are configured, deploy the `test` branch to the TEST Pages project. Verify request-code, email delivery, successful and failed code entry, session persistence, logout, rate limiting, and that the production site/database remain unchanged.
 
 The public account UI has not yet been connected to these endpoints. Do not treat the API implementation alone as a finished customer cabinet.
+
+## Customer request attachments (TEST)
+- R2 bucket binding name: `DOCS` in the TEST Pages project only.
+- Upload endpoint: `POST /api/requests/:requestId/documents` (customer session required).
+- Download endpoint: `GET /api/requests/:requestId/documents/:documentId` (owner session required; no public object URLs).
+- Accepted file formats: PDF, JPEG, PNG and WEBP. Maximum file size: 10 MB per file.
+- Files are encrypted server-side with AES-256-GCM before being written to private R2 storage. A random 96-bit IV is stored alongside each ciphertext. The encryption key is derived with HKDF-SHA-256 from the TEST `AUTH_SECRET`; keep this secret stable and never copy it into GitHub.
+- D1 stores metadata only. The R2 object key is not exposed to the browser. Downloads verify request ownership and decrypt server-side.
+- These endpoints are customer-facing only; team/admin access requires a separate role-protected route before staff can view or download attachments.
+- Apply and test only on TEST. Do not bind the production bucket or reuse production secrets.
