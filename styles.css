@@ -73,3 +73,44 @@
 .upload-document-form input{width:100%;font:12px 'DM Sans',Arial,sans-serif;color:var(--ink)}
 .upload-document-form button{justify-self:start}
 @media(max-width:520px){.request-document-row{grid-template-columns:1fr auto}.request-document-row small{grid-column:1}.request-document-row a{grid-column:2;grid-row:1/3}}
+
+
+/* Customer cabinet: use the available page width and give the conversation room */
+.account-panel{width:100%;max-width:1180px}
+#signedInPanel,.customer-workspace{width:100%;min-width:0}
+.customer-workspace{margin-top:30px}
+.request-create-form{width:100%;max-width:none;padding:22px;gap:10px 18px}
+.request-create-form input,.request-create-form textarea{min-height:44px}
+.request-create-form textarea{min-height:110px}
+.request-columns{grid-template-columns:minmax(230px,.72fr) minmax(0,2fr);align-items:start;gap:18px}
+.request-list-panel,.request-detail-panel{padding:18px}
+.request-list-panel h4,.request-detail-panel h4{margin-bottom:14px}
+.request-card{padding:14px;gap:7px}
+.request-card strong{font-size:14px}
+.request-card-meta{font-size:11px}
+.request-detail-heading h4{font-size:21px}
+.request-description{font-size:14px;padding:14px 0}
+.request-messages{max-height:420px;gap:11px}
+.message-bubble{max-width:min(82%,680px);padding:12px 14px}
+.message-bubble p{font-size:13px}
+.request-documents{padding:17px;margin:18px 0 20px}
+.request-document-row{grid-template-columns:minmax(0,1fr) auto auto;gap:14px;padding:12px 14px}
+.request-document-row span{font-size:13px;overflow-wrap:anywhere;word-break:normal}
+.request-document-row small{white-space:nowrap}
+.request-document-row a{font-size:12px}
+.upload-document-form{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px 14px}
+.upload-document-form label{grid-column:1/-1;font-size:12px}
+.upload-document-form input{min-width:0;min-height:40px;padding:8px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.upload-document-form input::file-selector-button{border:1px solid #cbd5df;border-radius:6px;background:#f4f7fb;padding:8px 11px;margin-right:10px;font:600 12px 'DM Sans',Arial,sans-serif;cursor:pointer}
+.upload-document-form button{min-height:40px;white-space:nowrap}
+@media(max-width:760px){
+ .account-panel{padding:18px}
+ .request-columns{grid-template-columns:1fr}
+ .request-list-panel,.request-detail-panel{padding:14px}
+ .request-document-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .request-document-row small{grid-column:1;grid-row:2}
+ .request-document-row a{grid-column:2;grid-row:1/3}
+ .upload-document-form{grid-template-columns:1fr}
+ .upload-document-form label{grid-column:1}
+ .upload-document-form button{justify-self:start}
+}
