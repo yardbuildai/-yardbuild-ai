@@ -114,3 +114,11 @@
  .upload-document-form label{grid-column:1}
  .upload-document-form button{justify-self:start}
 }
+
+/* Visible inline previews for uploaded customer photos */
+.request-document-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:#fff}
+.request-document-card .request-document-row{border:0;border-top:1px solid var(--line);border-radius:0}
+.request-document-preview{display:flex;align-items:center;justify-content:center;min-height:110px;max-height:280px;padding:8px;background:#f1f4f7}
+.request-preview-open{display:flex;align-items:center;justify-content:center;width:100%;height:100%;cursor:zoom-in}
+.request-document-preview img{display:block;max-width:100%;width:auto;height:auto;max-height:260px;object-fit:contain;border-radius:5px}
+.request-preview-loading{font-size:11px;color:var(--muted)}
