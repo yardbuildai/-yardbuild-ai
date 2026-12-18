@@ -12,8 +12,8 @@ export async function onRequestPost({ request, env }) {
 
   const email = String(body.email || "").trim().toLowerCase();
   const code = String(body.code || "").trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      email.length > 254 || !/^\d{6}$/.test(code)) {
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
+      email.length > 254 || !/^\\d{6}$/.test(code)) {
     return json({ ok: false, error: "The code is invalid or expired" }, 400);
   }
 
@@ -32,14 +32,23 @@ export async function onRequestPost({ request, env }) {
   const supplied = await hmac("customer_login:" + email + ":" + code, env.AUTH_SECRET);
   if (supplied !== challenge.code_hash) {
     await env.DB.prepare(
-      "UPDATE customer_auth_challenges SET attempts = attempts + 1 WHERE id = ? AND attempts < 5"
+      "UPDATE customer_auth_challenges SET attempts = attempts + 1 WHERE id = ? AND consumed_at IS NULL AND attempts < 5"
     ).bind(challenge.id).run();
     return json({ ok: false, error: "The code is invalid or expired" }, 401);
   }
 
-  await env.DB.prepare(
-    "UPDATE customer_auth_challenges SET consumed_at = datetime('now') WHERE id = ? AND consumed_at IS NULL"
-  ).bind(challenge.id).run();
+  // Atomically consume the challenge so two simultaneous verification requests
+  // cannot both mint a session from the same one-time code.
+  const claimed = await env.DB.prepare(
+    `UPDATE customer_auth_challenges
+        SET consumed_at = datetime('now')
+      WHERE id = ? AND consumed_at IS NULL
+        AND expires_at > datetime('now') AND attempts < 5
+        AND code_hash = ?
+      RETURNING id`
+  ).bind(challenge.id, supplied).first();
+
+  if (!claimed) return json({ ok: false, error: "The code is invalid or expired" }, 401);
 
   const accountId = crypto.randomUUID();
   await env.DB.prepare(
