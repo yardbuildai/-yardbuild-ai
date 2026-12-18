@@ -11,3 +11,8 @@
 .hero-actions{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0}.button{min-height:45px;padding:8px 10px;font-size:11px;border-radius:9px;gap:6px}.button-upload{min-width:0}.upload-icon{font-size:20px}.chat-bubble{min-width:19px;height:17px;font-size:9px}.upload-note{margin-top:7px;font-size:9px}.upload-preview{margin-top:8px;position:static}
 .section{padding:55px 20px}.service-grid{grid-template-columns:1fr 1fr;gap:9px}.service-card{padding:17px 14px;min-height:155px}.service-card h3{font-size:13px;margin-top:17px}.ai-strip{margin:0 14px 48px;padding:24px 20px;display:block}.ai-strip h2{font-size:25px}.ai-strip .button{width:100%;margin-top:20px}.steps{grid-template-columns:1fr;gap:22px}.contact-band{padding:36px 20px;display:block}.contact-band .button{margin-top:22px;width:100%}footer{padding:18px 16px;flex-wrap:wrap}footer img{width:125px}footer span:last-child{width:100%}}
 @media(max-width:380px){.brand{flex-basis:128px}.hero{padding-inline:15px}.hero h1{font-size:28px}.hero-intro{font-size:13px}.benefits{font-size:10px}.button{font-size:10px;padding-inline:7px}.service-grid{grid-template-columns:1fr}}
+
+.account-button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 14px;border:1px solid #ff8a36;border-radius:8px;background:#f36b08;color:#fff;font-size:12px;font-weight:800;white-space:nowrap;transition:background .18s,transform .18s}
+.account-button:hover{background:#e95400;transform:translateY(-1px)}
+.account-section{background:#f8fafc;border-top:1px solid var(--line)}
+@media(max-width:760px){.header-actions{gap:8px}.account-button{min-height:33px;padding:6px 9px;font-size:10px}.main-nav{padding-top:12px}.account-section{padding:42px 20px}}
