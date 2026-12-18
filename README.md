@@ -20,3 +20,4 @@ Initial static website prototype for the YARD BUILD AI test environment.
 
 ## Important
 This is the first frontend prototype. The AI chat, secure photo upload, visitor sessions, customer registration, D1/R2 storage and admin portal are not connected yet. Do not collect real customer data until the backend, privacy notices, consent, access controls and retention rules are implemented and tested.
+Test environment deployment
