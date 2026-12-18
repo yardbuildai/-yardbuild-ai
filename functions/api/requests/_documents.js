@@ -2,7 +2,10 @@ const encoder = new TextEncoder();
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 export function safeFileName(value) {
-  const name = String(value || "attachment").replace(/[\\/\\\\]/g, "_").replace(/[\\r\\n\\0-\\x1f\\x7f]/g, "").trim();
+  const name = String(value || "attachment")
+    .replace(/[\/\\]/g, "_")
+    .replace(/[\r\n\0-\x1f\x7f]/g, "")
+    .trim();
   return (name || "attachment").slice(0, 180);
 }
 
@@ -31,17 +34,16 @@ export async function encryptDocument(bytes, secret) {
 export async function decryptDocument(bytes, secret) {
   if (bytes.length < 29) throw new Error("Encrypted document is invalid");
   const key = await deriveDocumentKey(secret);
-  const iv = bytes.slice(0, 12);
-  return crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, bytes.slice(12));
+  return crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, key, bytes.slice(12));
 }
 
-export function detectAllowedType(bytes, declaredType) {
+export function detectAllowedType(bytes) {
   const b = new Uint8Array(bytes);
   const starts = (...values) => values.every((v, i) => b[i] === v);
-  if (starts(0x25,0x50,0x44,0x46,0x2d)) return "application/pdf";
-  if (starts(0xff,0xd8,0xff)) return "image/jpeg";
-  if (starts(0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a)) return "image/png";
-  if (b.length >= 12 && String.fromCharCode(...b.slice(0,4)) === "RIFF" && String.fromCharCode(...b.slice(8,12)) === "WEBP") return "image/webp";
+  if (starts(0x25, 0x50, 0x44, 0x46, 0x2d)) return "application/pdf";
+  if (starts(0xff, 0xd8, 0xff)) return "image/jpeg";
+  if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
+  if (b.length >= 12 && String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return "image/webp";
   return null;
 }
 
