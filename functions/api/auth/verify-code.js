@@ -12,8 +12,8 @@ export async function onRequestPost({ request, env }) {
 
   const email = String(body.email || "").trim().toLowerCase();
   const code = String(body.code || "").trim();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
-      email.length > 254 || !/^\\d{6}$/.test(code)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      email.length > 254 || !/^\d{6}$/.test(code)) {
     return json({ ok: false, error: "The code is invalid or expired" }, 400);
   }
 
