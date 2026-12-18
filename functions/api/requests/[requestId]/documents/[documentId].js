@@ -1,5 +1,5 @@
-import { currentCustomer, json } from "../../../../auth/_auth.js";
-import { decryptDocument } from "../../../_documents.js";
+import { currentCustomer, json } from "../../../auth/_auth.js";
+import { decryptDocument } from "../../_documents.js";
 
 const validId = (value) => /^[0-9a-f-]{36}$/i.test(value || "");
 
