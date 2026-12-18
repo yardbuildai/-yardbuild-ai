@@ -93,6 +93,42 @@
         <div id="signedInPanel" hidden>
           <p data-i18n="signedInAs">Signed in as</p><strong id="signedInEmail"></strong>
           <button class="button button-orange" id="signOutButton" type="button" data-i18n="signOut">Sign out</button>
+          <section class="customer-workspace" id="customerWorkspace" hidden>
+            <div class="workspace-heading">
+              <div><p class="eyebrow" data-i18n="requestsEyebrow">CUSTOMER AREA</p><h3 data-i18n="requestsTitle">My requests</h3></div>
+              <button class="account-text-button" id="refreshRequests" type="button" data-i18n="refreshRequests">Refresh</button>
+            </div>
+            <form id="newRequestForm" class="request-create-form">
+              <h4 data-i18n="newRequestTitle">Create a new request</h4>
+              <label for="requestTitle" data-i18n="requestTitleLabel">Subject</label>
+              <input id="requestTitle" name="title" type="text" minlength="3" maxlength="120" required>
+              <label for="requestDescription" data-i18n="requestDescriptionLabel">Describe what you need</label>
+              <textarea id="requestDescription" name="description" rows="4" minlength="10" maxlength="5000" required></textarea>
+              <button class="button button-orange" type="submit" data-i18n="createRequest">Send request</button>
+            </form>
+            <p id="requestsMessage" class="account-message" role="status" aria-live="polite"></p>
+            <div class="request-columns">
+              <div class="request-list-panel">
+                <h4 data-i18n="requestsListTitle">Your requests</h4>
+                <div id="requestsList" class="requests-list"><p class="request-empty" data-i18n="requestsLoading">Loading requests…</p></div>
+              </div>
+              <div class="request-detail-panel" id="requestDetailPanel">
+                <div id="requestDetailEmpty" class="request-empty" data-i18n="selectRequest">Select a request to view its details and messages.</div>
+                <div id="requestDetail" hidden>
+                  <div class="request-detail-heading"><div><span id="detailStatus" class="request-status"></span><h4 id="detailTitle"></h4></div><button id="backToRequests" class="account-text-button" type="button" data-i18n="backToRequests">Back to list</button></div>
+                  <p id="detailDescription" class="request-description"></p>
+                  <div class="messages-heading" data-i18n="conversationTitle">Conversation</div>
+                  <div id="requestMessages" class="request-messages"></div>
+                  <form id="newMessageForm" class="new-message-form">
+                    <label for="requestMessage" data-i18n="messageLabel">Your message</label>
+                    <textarea id="requestMessage" rows="3" maxlength="5000" required></textarea>
+                    <button class="button button-orange" type="submit" data-i18n="sendMessage">Send message</button>
+                  </form>
+                  <p id="closedRequestNote" class="request-empty" hidden data-i18n="closedRequestNote">This request is closed. You cannot send new messages.</p>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
         <p id="accountMessage" class="account-message" role="status" aria-live="polite"></p>
       </div>
