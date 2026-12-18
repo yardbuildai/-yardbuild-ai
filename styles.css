@@ -128,3 +128,9 @@
 .request-create-attachments label{font-size:12px;font-weight:700;color:var(--ink)}
 .request-create-attachments input{width:100%;min-width:0;font:12px 'DM Sans',Arial,sans-serif}
 .request-create-attachments small{font-size:11px;line-height:1.5;color:var(--muted)}
+
+/* Upload-first request submission progress */
+.request-upload-progress{display:grid;gap:7px;margin:4px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.request-upload-progress[hidden]{display:none}
+.request-upload-progress-track progress{display:block;width:100%;height:9px;accent-color:#f47712}
+.request-upload-progress span{font-size:11px;font-weight:700;color:var(--muted)}
