@@ -25,7 +25,9 @@ async function loadExperts(){
  tableBody.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=4;cell.textContent='Loading experts…';loading.append(cell);tableBody.append(loading);
  setMessage(registryMessage,'');
  try{
-  const data=await readJson(await fetch('/api/admin/experts',{credentials:'same-origin',cache:'no-store'}));
+  const response=await fetch('/api/admin/experts',{credentials:'same-origin',cache:'no-store'});
+  if(response.status===401){showLogin();throw new Error('Your administrator session has expired. Please sign in again.')}
+  const data=await readJson(response);
   tableBody.replaceChildren();
   const experts=Array.isArray(data.experts)?data.experts:[];
   if(!experts.length){const row=document.createElement('tr');const empty=document.createElement('td');empty.colSpan=4;empty.textContent='No experts have been added yet.';row.append(empty);tableBody.append(row);return}
@@ -37,7 +39,7 @@ async function loadExperts(){
    const status=document.createElement('td');const pill=document.createElement('span');pill.className='status-pill '+String(expert.status||'').toLowerCase();pill.textContent=expert.status||'Unknown';status.append(pill);
    row.append(name,email,special,status);tableBody.append(row);
   }
- }catch(error){tableBody.replaceChildren();setMessage(registryMessage,error.message,true);if(/sign in|authenticated/i.test(error.message))showLogin()}
+ }catch(error){tableBody.replaceChildren();setMessage(registryMessage,error.message,true)}
 }
 requestCodeForm.addEventListener('submit',async event=>{
  event.preventDefault();setMessage(adminMessage,'');
