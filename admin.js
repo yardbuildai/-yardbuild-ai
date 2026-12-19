@@ -16,10 +16,38 @@ function showWorkspace(admin){
  document.getElementById('adminRole').textContent='Role: '+admin.role;
  setMessage(adminMessage,'');
  loadExperts();
+ loadAssignments();
 }
 function showLogin(){
  // All sign-ins begin at the site's single Personal Cabinet entry point.
  window.location.replace('/#account');
+}
+
+async function loadAssignments(){
+ const requestSelect=document.getElementById('assignmentRequest');
+ const expertSelect=document.getElementById('assignmentExpert');
+ const message=document.getElementById('assignmentMessage');
+ if(!requestSelect||!expertSelect)return;
+ requestSelect.replaceChildren();expertSelect.replaceChildren();setMessage(message,'');
+ try{
+  const data=await readJson(await fetch('/api/admin/assignments',{credentials:'same-origin',cache:'no-store'}));
+  const requests=Array.isArray(data.requests)?data.requests:[];
+  const experts=Array.isArray(data.experts)?data.experts:[];
+  const requestPlaceholder=document.createElement('option');requestPlaceholder.value='';requestPlaceholder.textContent='Select an unassigned request';requestSelect.append(requestPlaceholder);
+  requests.filter(item=>!item.expert_id).forEach(item=>{
+   const option=document.createElement('option');option.value=item.id;
+   option.textContent=item.title+' · '+item.status+' · '+item.created_at;
+   requestSelect.append(option);
+  });
+  const expertPlaceholder=document.createElement('option');expertPlaceholder.value='';expertPlaceholder.textContent='Select an active expert';expertSelect.append(expertPlaceholder);
+  experts.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.full_name+' · '+item.email;expertSelect.append(option)});
+  if(!requests.some(item=>!item.expert_id)){
+   const option=document.createElement('option');option.value='';option.textContent='No unassigned requests';option.disabled=true;requestSelect.append(option);
+  }
+  if(!experts.length){
+   const option=document.createElement('option');option.value='';option.textContent='No active experts';option.disabled=true;expertSelect.append(option);
+  }
+ }catch(error){setMessage(message,error.message,true)}
 }
 async function loadExperts(){
  tableBody.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=5;cell.textContent='Loading experts…';loading.append(cell);tableBody.append(loading);
@@ -107,6 +135,22 @@ document.getElementById('createExpertForm').addEventListener('submit',async even
  finally{button.disabled=false}
 });
 document.getElementById('refreshExperts').addEventListener('click',loadExperts);
+
+document.getElementById('assignRequestForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;const button=form.querySelector('button[type="submit"]');const message=document.getElementById('assignmentMessage');
+ const request_id=document.getElementById('assignmentRequest').value;
+ const expert_id=document.getElementById('assignmentExpert').value;
+ button.disabled=true;setMessage(message,'');
+ try{
+  const data=await readJson(await fetch('/api/admin/assignments',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({request_id,expert_id})}));
+  setMessage(message,'Request assigned to the expert.');
+  await loadAssignments();
+ }catch(error){setMessage(message,error.message,true)}
+ finally{button.disabled=false}
+});
+document.getElementById('refreshAssignments').addEventListener('click',loadAssignments);
+
 document.getElementById('signOutButton').addEventListener('click',async()=>{
  const button=document.getElementById('signOutButton');button.disabled=true;
  try{await readJson(await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin'}));showLogin();setMessage(adminMessage,'You have signed out.')}
