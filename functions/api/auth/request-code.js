@@ -48,21 +48,32 @@ export async function onRequestPost({ request, env }) {
      VALUES (?, ?, ?, datetime('now', '+10 minutes'), ?)`
   ).bind(crypto.randomUUID(), email, codeHash, ipHash).run();
 
-  const mail = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: env.USER_FROM_EMAIL,
-      to: [email],
-      subject: "Your YARD BUILD AI sign-in code",
-      text: `Your sign-in code is: ${code}\n\nIt expires in 10 minutes. If you did not request this code, you can ignore this email.`,
-    }),
-  });
+  let mail;
+  try {
+    mail = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: env.USER_FROM_EMAIL,
+        to: [email],
+        subject: "Your YARD BUILD AI sign-in code",
+        text: `Your sign-in code is: ${code}\\n\\nIt expires in 10 minutes. If you did not request this code, you can ignore this email.`,
+      }),
+    });
+  } catch (error) {
+    console.error("[customer-auth] Resend network request failed:", error instanceof Error ? error.message : String(error));
+    await env.DB.prepare(
+      "UPDATE customer_auth_challenges SET consumed_at = datetime('now') WHERE email = ? AND consumed_at IS NULL"
+    ).bind(email).run();
+    return json({ ok: false, error: "Could not send the sign-in email. Please try again later." }, 502);
+  }
 
   if (!mail.ok) {
+    const resendError = (await mail.text()).slice(0, 2000);
+    console.error("[customer-auth] Resend rejected sign-in email:", mail.status, resendError);
     await env.DB.prepare(
       "UPDATE customer_auth_challenges SET consumed_at = datetime('now') WHERE email = ? AND consumed_at IS NULL"
     ).bind(email).run();
