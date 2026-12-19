@@ -28,7 +28,11 @@ export async function currentCustomer(request, env) {
       WHERE s.id_hash = ?
         AND s.revoked_at IS NULL
         AND s.expires_at > datetime('now')
-        AND c.status = 'active'`
+        AND c.status = 'active'
+        AND NOT EXISTS (
+          SELECT 1 FROM admin_allowlist a
+           WHERE a.email = c.email AND a.status IN ('pending', 'active')
+        )`
   ).bind(idHash).first();
 
   if (!row) return null;
