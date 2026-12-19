@@ -48,6 +48,24 @@
 
         <section class="registry">
           <div class="registry-heading">
+            <div><p class="eyebrow">TEAM MANAGEMENT</p><h2>Add an expert</h2></div>
+          </div>
+          <form id="createExpertForm" class="admin-form" style="width:100%;max-width:680px;margin:18px 0 28px">
+            <label for="expertName">Full name</label>
+            <input id="expertName" name="full_name" type="text" minlength="2" maxlength="160" required>
+            <label for="expertEmail">Email address</label>
+            <input id="expertEmail" name="email" type="email" maxlength="254" required>
+            <label for="expertPhone">Phone (optional)</label>
+            <input id="expertPhone" name="phone" type="tel" maxlength="40">
+            <label for="expertSpecializations">Specialisations (comma-separated)</label>
+            <input id="expertSpecializations" name="specializations" type="text" maxlength="800" placeholder="Renovation, roofing, concrete restoration">
+            <button type="submit" class="primary-button">Create expert profile</button>
+            <p id="createExpertMessage" class="message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="registry">
+          <div class="registry-heading">
             <div><p class="eyebrow">ADMINISTRATION</p><h2>Expert registry</h2></div>
             <button type="button" class="secondary-button" id="refreshExperts">Refresh</button>
           </div>
