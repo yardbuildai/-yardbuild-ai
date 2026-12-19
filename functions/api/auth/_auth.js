@@ -1,6 +1,6 @@
-import { hmac, json, randomToken, sameOrigin, sha256 } from "../admin/_auth.js";
+import { currentAdmin, hmac, json, randomToken, sameOrigin, sha256 } from "../admin/_auth.js";
 
-export { json, sameOrigin };
+export { currentAdmin, json, sameOrigin };
 
 export function customerSessionCookie(token, maxAge = 2592000) {
   return `yb_customer_session=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
