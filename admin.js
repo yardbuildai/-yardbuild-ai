@@ -18,8 +18,8 @@ function showWorkspace(admin){
  loadExperts();
 }
 function showLogin(){
- adminWorkspace.hidden=true;requestCodeForm.hidden=false;verifyCodeForm.hidden=true;
- document.getElementById('adminIntro').hidden=false;
+ // All sign-ins begin at the site's single Personal Cabinet entry point.
+ window.location.replace('/#account');
 }
 async function loadExperts(){
  tableBody.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=4;cell.textContent='Loading experts…';loading.append(cell);tableBody.append(loading);
