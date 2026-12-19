@@ -11,8 +11,8 @@ Initial static website prototype for the YARD BUILD AI test environment.
 - Responsive desktop and mobile layouts.
 
 ## Cloudflare Pages
-- Repository: `yardkg/yardbuild-ai-platform`
-- Production branch: `main`
+- Repository: `yardbuildai/-yardbuild-ai`
+- Test branch: `test`
 - Framework preset: None
 - Build command: leave empty
 - Build output directory: `/` (repository root)
@@ -20,4 +20,4 @@ Initial static website prototype for the YARD BUILD AI test environment.
 
 ## Important
 This is the first frontend prototype. The AI chat, secure photo upload, visitor sessions, customer registration, D1/R2 storage and admin portal are not connected yet. Do not collect real customer data until the backend, privacy notices, consent, access controls and retention rules are implemented and tested.
-Test environment deployment
+Test environment deployment: `https://yardbuildai-test.pages.dev`
