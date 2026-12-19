@@ -12,6 +12,7 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: "Email sign-in is temporarily unavailable" }, 503);
   }
 
+  const adminRequest = request.clone();
   let body;
   try { body = await request.json(); }
   catch { return json({ ok: false, error: "Invalid request" }, 400); }
@@ -19,6 +20,15 @@ export async function onRequestPost({ request, env }) {
   const email = String(body.email || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return json({ ok: false, error: "Enter a valid email address" }, 400);
+  }
+
+  // Admins use this same public sign-in form, but keep the separate admin OTP/session.
+  const administrator = await env.DB.prepare(
+    "SELECT email FROM admin_allowlist WHERE email = ? AND status IN ('pending', 'active')"
+  ).bind(email).first();
+  if (administrator) {
+    const { onRequestPost: requestAdminCode } = await import("../admin/request-code.js");
+    return requestAdminCode({ request: adminRequest, env });
   }
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
