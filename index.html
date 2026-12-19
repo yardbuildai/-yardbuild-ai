@@ -97,6 +97,37 @@
               <div><p class="eyebrow" data-i18n="requestsEyebrow">CUSTOMER AREA</p><h3 data-i18n="requestsTitle">My requests</h3></div>
               <button class="account-text-button" id="refreshRequests" type="button" data-i18n="refreshRequests">Refresh</button>
             </div>
+            <div id="accountRoleBar" class="account-role-bar" hidden>
+              <span data-i18n="roleModeLabel">Workspace</span>
+              <div class="account-role-buttons">
+                <button id="clientModeButton" type="button" class="account-role-button active" data-i18n="clientMode">Client</button>
+                <button id="expertModeButton" type="button" class="account-role-button" data-i18n="expertMode">Expert</button>
+              </div>
+            </div>
+            <p id="expertPendingNotice" class="expert-pending-notice" hidden data-i18n="expertPendingNotice">Your expert invitation has been accepted. An administrator must activate your profile before expert mode becomes available.</p>
+            <section id="expertWorkspace" class="expert-workspace" hidden>
+              <div class="expert-workspace-heading">
+                <div><p class="eyebrow" data-i18n="expertWorkspaceEyebrow">EXPERT AREA</p><h4 data-i18n="expertWorkspaceTitle">Assigned requests</h4></div>
+                <button id="refreshExpertRequests" class="account-text-button" type="button" data-i18n="refreshRequests">Refresh</button>
+              </div>
+              <div class="expert-request-columns">
+                <div class="request-list-panel">
+                  <h4 data-i18n="expertAssignedTitle">My assigned requests</h4>
+                  <div id="expertRequestsList" class="requests-list"><p class="request-empty" data-i18n="requestsLoading">Loading requests…</p></div>
+                </div>
+                <div class="request-detail-panel">
+                  <div id="expertRequestEmpty" class="request-empty" data-i18n="expertSelectRequest">Select an assigned request to view its details.</div>
+                  <article id="expertRequestDetail" hidden>
+                    <div class="request-detail-heading"><div><span id="expertDetailStatus" class="request-status"></span><h4 id="expertDetailTitle"></h4></div></div>
+                    <p id="expertDetailDescription" class="request-description"></p>
+                    <div class="messages-heading" data-i18n="conversationTitle">Conversation</div>
+                    <div id="expertRequestMessages" class="request-messages"></div>
+                    <p class="expert-readonly-note" data-i18n="expertReadOnlyNote">This workspace is read-only. Customer files are not available for download.</p>
+                  </article>
+                </div>
+              </div>
+              <p id="expertRequestsMessage" class="account-message" role="status" aria-live="polite"></p>
+            </section>
             <form id="newRequestForm" class="request-create-form">
               <h4 data-i18n="newRequestTitle">Create a new request</h4>
               <label for="requestTitle" data-i18n="requestTitleLabel">Subject</label>
