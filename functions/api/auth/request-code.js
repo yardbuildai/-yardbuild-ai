@@ -60,7 +60,7 @@ export async function onRequestPost({ request, env }) {
         from: env.USER_FROM_EMAIL,
         to: [email],
         subject: "Your YARD BUILD AI sign-in code",
-        text: `Your sign-in code is: ${code}\\n\\nIt expires in 10 minutes. If you did not request this code, you can ignore this email.`,
+        text: `Your sign-in code is: ${code}\n\nIt expires in 10 minutes. If you did not request this code, you can ignore this email.`,
       }),
     });
   } catch (error) {
