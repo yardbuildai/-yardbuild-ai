@@ -42,7 +42,7 @@ const accountEmail=document.getElementById('accountEmail');
 const accountCode=document.getElementById('accountCode');
 const signedInPanel=document.getElementById('signedInPanel');
 const setAccountMessage=(message,isError=false)=>{accountMessage.textContent=message;accountMessage.classList.toggle('error',isError)};
-const showSignedIn=(customer)=>{requestCodeForm.hidden=true;verifyCodeForm.hidden=true;signedInPanel.hidden=false;document.getElementById('accountIntroText').hidden=true;document.getElementById('signedInEmail').textContent=customer.email;document.getElementById('customerWorkspace').hidden=false;setAccountMessage('');loadCustomerRequests();acceptPendingExpertInvitation()};
+const showSignedIn=(customer)=>{requestCodeForm.hidden=true;verifyCodeForm.hidden=true;signedInPanel.hidden=false;document.getElementById('accountIntroText').hidden=true;document.getElementById('signedInEmail').textContent=customer.email;document.getElementById('customerWorkspace').hidden=false;setAccountMessage('');loadCustomerRequests();loadAccountRoles();acceptPendingExpertInvitation()};
 async function checkCustomerSession(){try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(r.ok){const data=await r.json();if(data.admin){window.location.replace('/admin.html');return}if(data.customer)showSignedIn(data.customer)}}catch{}}
 requestCodeForm.addEventListener('submit',async e=>{e.preventDefault();setAccountMessage('');const button=requestCodeForm.querySelector('button[type="submit"]');button.disabled=true;try{const r=await fetch('/api/auth/request-code',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:accountEmail.value.trim()})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Could not send code');document.getElementById('codeSentNotice').textContent=(translations[document.documentElement.lang]||translations.en).codeSent+accountEmail.value.trim()+'.';requestCodeForm.hidden=true;verifyCodeForm.hidden=false;accountCode.focus()}catch(err){setAccountMessage(err.message,true)}finally{button.disabled=false}});
 verifyCodeForm.addEventListener('submit',async e=>{e.preventDefault();setAccountMessage('');const button=verifyCodeForm.querySelector('button[type="submit"]');button.disabled=true;try{const r=await fetch('/api/auth/verify-code',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:accountEmail.value.trim(),code:accountCode.value.trim()})});const data=await r.json();if(!r.ok)throw new Error(data.error||'The code is invalid or expired');if(data.admin){window.location.assign('/admin.html');return}if(!data.customer)throw new Error('The server did not return an account session');showSignedIn(data.customer)}catch(err){setAccountMessage(err.message,true)}finally{button.disabled=false}});
@@ -59,6 +59,100 @@ const requestMessages=document.getElementById('requestMessages');
 let activeRequestId=null;
 const attachmentPreviewUrls=new Set();
 const tr=(key)=>((translations[document.documentElement.lang]||translations.en)[key]||translations.en[key]||key);
+const expertWorkspace=document.getElementById('expertWorkspace');
+const accountRoleBar=document.getElementById('accountRoleBar');
+let accountRoles=['client'];
+let activeCabinetMode='client';
+let activeExpertRequestId=null;
+const expertRequestsList=document.getElementById('expertRequestsList');
+const expertRequestsMessage=document.getElementById('expertRequestsMessage');
+function setCabinetMode(mode){
+ activeCabinetMode=mode==='expert'&&accountRoles.includes('expert')?'expert':'client';
+ const expertMode=activeCabinetMode==='expert';
+ accountRoleBar.hidden=!accountRoles.includes('expert');
+ expertWorkspace.hidden=!expertMode;
+ document.getElementById('newRequestForm').hidden=expertMode;
+ document.getElementById('requestsMessage').hidden=expertMode;
+ document.querySelector('.request-columns').hidden=expertMode;
+ document.querySelector('#customerWorkspace .workspace-heading h3').textContent=tr(expertMode?'expertWorkspaceTitle':'requestsTitle');
+ document.getElementById('refreshRequests').hidden=expertMode;
+ document.getElementById('clientModeButton').classList.toggle('active',!expertMode);
+ document.getElementById('expertModeButton').classList.toggle('active',expertMode);
+ if(expertMode)loadExpertRequests();else loadCustomerRequests();
+}
+async function loadAccountRoles(){
+ try{
+  const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});
+  if(!response.ok)return;
+  const data=await response.json();
+  accountRoles=Array.isArray(data.roles)?data.roles:['client'];
+  const hasExpert=accountRoles.includes('expert');
+  accountRoleBar.hidden=!hasExpert;
+  document.getElementById('expertPendingNotice').hidden=!data.expert_pending;
+  if(hasExpert)setCabinetMode(activeCabinetMode);
+ }catch(error){console.warn('Could not load account roles',error)}
+}
+function showExpertRequestsMessage(message,isError=false){
+ expertRequestsMessage.textContent=message;
+ expertRequestsMessage.classList.toggle('error',isError);
+}
+function makeExpertRequestCard(item){
+ const button=document.createElement('button');button.type='button';
+ button.className='request-card'+(item.id===activeExpertRequestId?' active':'');
+ const title=document.createElement('strong');title.textContent=item.title||'Request';
+ const meta=document.createElement('span');meta.className='request-card-meta';
+ meta.textContent=tr(statusKey(item.status))+' · '+formatRequestDate(item.updated_at||item.created_at);
+ button.append(title,meta);
+ button.addEventListener('click',()=>openExpertRequest(item.id));
+ return button;
+}
+async function loadExpertRequests(){
+ if(!expertWorkspace||expertWorkspace.hidden)return;
+ expertRequestsList.replaceChildren();
+ const loading=document.createElement('p');loading.className='request-empty';loading.textContent=tr('requestsLoading');expertRequestsList.append(loading);
+ showExpertRequestsMessage('');
+ try{
+  const response=await fetch('/api/expert/requests',{credentials:'same-origin',cache:'no-store'});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||tr('loadFailed'));
+  expertRequestsList.replaceChildren();
+  const items=Array.isArray(data.requests)?data.requests:[];
+  if(!items.length){
+   const empty=document.createElement('p');empty.className='request-empty';empty.textContent=tr('expertNoAssignments');expertRequestsList.append(empty);
+   activeExpertRequestId=null;document.getElementById('expertRequestDetail').hidden=true;document.getElementById('expertRequestEmpty').hidden=false;return;
+  }
+  items.forEach(item=>expertRequestsList.append(makeExpertRequestCard(item)));
+  if(activeExpertRequestId&&!items.some(item=>item.id===activeExpertRequestId)){
+   activeExpertRequestId=null;document.getElementById('expertRequestDetail').hidden=true;document.getElementById('expertRequestEmpty').hidden=false;
+  }
+ }catch(error){
+  expertRequestsList.replaceChildren();const message=document.createElement('p');message.className='request-empty';message.textContent=error.message||tr('loadFailed');expertRequestsList.append(message);
+ }
+}
+async function openExpertRequest(id){
+ activeExpertRequestId=id;showExpertRequestsMessage('');
+ try{
+  const response=await fetch('/api/expert/requests/'+encodeURIComponent(id),{credentials:'same-origin',cache:'no-store'});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||tr('loadFailed'));
+  document.getElementById('expertDetailTitle').textContent=data.request.title;
+  document.getElementById('expertDetailDescription').textContent=data.request.description;
+  const status=document.getElementById('expertDetailStatus');status.textContent=tr(statusKey(data.request.status));status.className='request-status '+data.request.status;
+  const messages=document.getElementById('expertRequestMessages');messages.replaceChildren();
+  (data.messages||[]).forEach(item=>{
+   const bubble=document.createElement('article');bubble.className='message-bubble '+(item.sender_type==='customer'?'from-customer':'from-team');
+   const sender=document.createElement('span');sender.className='message-sender';
+   sender.textContent=item.sender_type==='customer'?tr('customerLabel'):item.sender_type==='system'?'System':'YARD BUILD AI';
+   const body=document.createElement('p');body.textContent=item.message;
+   const time=document.createElement('time');time.textContent=formatRequestDate(item.created_at);
+   bubble.append(sender,body,time);messages.append(bubble);
+  });
+  document.getElementById('expertRequestEmpty').hidden=true;document.getElementById('expertRequestDetail').hidden=false;
+ }catch(error){showExpertRequestsMessage(error.message||tr('loadFailed'),true)}
+}
+document.getElementById('clientModeButton').addEventListener('click',()=>setCabinetMode('client'));
+document.getElementById('expertModeButton').addEventListener('click',()=>setCabinetMode('expert'));
+document.getElementById('refreshExpertRequests').addEventListener('click',loadExpertRequests);
+
 const showRequestsMessage=(message,isError=false)=>{requestsMessage.textContent=message;requestsMessage.classList.toggle('error',isError)};
 const statusKey=(status)=>status==='in_progress'?'statusInProgress':status==='waiting_customer'?'statusWaiting':status==='closed'?'statusClosed':'statusOpen';
 const formatRequestDate=(value)=>{if(!value)return '';const date=new Date(value.replace(' ','T')+'Z');return Number.isNaN(date.getTime())?value:date.toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'})};
@@ -212,6 +306,13 @@ document.getElementById('refreshRequests').addEventListener('click',loadCustomer
 document.getElementById('backToRequests').addEventListener('click',()=>{requestDetail.hidden=true;requestDetailEmpty.hidden=false;activeRequestId=null;loadCustomerRequests()});
 
 
+
+Object.assign(translations.en,{roleModeLabel:"Workspace",clientMode:"Client",expertMode:"Expert",expertPendingNotice:"Your expert invitation has been accepted. An administrator must activate your profile before expert mode becomes available.",expertWorkspaceEyebrow:"EXPERT AREA",expertWorkspaceTitle:"Assigned requests",expertAssignedTitle:"My assigned requests",expertSelectRequest:"Select an assigned request to view its details.",expertReadOnlyNote:"This workspace is read-only. Customer files are not available for download.",expertNoAssignments:"No requests have been assigned to you yet.",customerLabel:"Customer"});
+Object.assign(translations.ru,{roleModeLabel:"Режим кабинета",clientMode:"Клиент",expertMode:"Эксперт",expertPendingNotice:"Приглашение эксперта принято. Администратор должен активировать профиль, прежде чем станет доступен режим эксперта.",expertWorkspaceEyebrow:"КАБИНЕТ ЭКСПЕРТА",expertWorkspaceTitle:"Назначенные обращения",expertAssignedTitle:"Мои обращения",expertSelectRequest:"Выберите назначенное обращение, чтобы посмотреть подробности.",expertReadOnlyNote:"Это режим только для чтения. Скачивание клиентских файлов недоступно.",expertNoAssignments:"Пока вам не назначено ни одного обращения.",customerLabel:"Клиент"});
+Object.assign(translations.el,{roleModeLabel:"Χώρος εργασίας",clientMode:"Πελάτης",expertMode:"Ειδικός",expertPendingNotice:"Η πρόσκληση ειδικού έγινε αποδεκτή. Ο διαχειριστής πρέπει να ενεργοποιήσει το προφίλ σας πριν γίνει διαθέσιμη η λειτουργία ειδικού.",expertWorkspaceEyebrow:"ΧΩΡΟΣ ΕΙΔΙΚΟΥ",expertWorkspaceTitle:"Ανατεθειμένα αιτήματα",expertAssignedTitle:"Τα αιτήματά μου",expertSelectRequest:"Επιλέξτε ένα ανατεθειμένο αίτημα για να δείτε τις λεπτομέρειες.",expertReadOnlyNote:"Αυτός ο χώρος είναι μόνο για ανάγνωση. Δεν είναι διαθέσιμη η λήψη αρχείων πελατών.",expertNoAssignments:"Δεν σας έχει ανατεθεί ακόμη κάποιο αίτημα.",customerLabel:"Πελάτης"});
+Object.assign(translations.de,{roleModeLabel:"Arbeitsbereich",clientMode:"Kunde",expertMode:"Experte",expertPendingNotice:"Ihre Experteneinladung wurde angenommen. Ein Administrator muss Ihr Profil aktivieren, bevor der Expertenmodus verfügbar ist.",expertWorkspaceEyebrow:"EXPERTENBEREICH",expertWorkspaceTitle:"Zugewiesene Anfragen",expertAssignedTitle:"Meine Anfragen",expertSelectRequest:"Wählen Sie eine zugewiesene Anfrage aus, um die Details anzuzeigen.",expertReadOnlyNote:"Dieser Bereich ist schreibgeschützt. Kundendateien können nicht heruntergeladen werden.",expertNoAssignments:"Ihnen wurden noch keine Anfragen zugewiesen.",customerLabel:"Kunde"});
+Object.assign(translations.ro,{roleModeLabel:"Spațiu de lucru",clientMode:"Client",expertMode:"Expert",expertPendingNotice:"Invitația de expert a fost acceptată. Un administrator trebuie să vă activeze profilul înainte ca modul expert să devină disponibil.",expertWorkspaceEyebrow:"ZONA EXPERTULUI",expertWorkspaceTitle:"Solicitări atribuite",expertAssignedTitle:"Solicitările mele",expertSelectRequest:"Selectați o solicitare atribuită pentru a-i vedea detaliile.",expertReadOnlyNote:"Acest spațiu este doar pentru citire. Descărcarea fișierelor clienților nu este disponibilă.",expertNoAssignments:"Nu v-a fost atribuită încă nicio solicitare.",customerLabel:"Client"});
+
 Object.assign(translations.en,{expertInviteAccepted:"Your expert invitation has been accepted. Expert access is now linked to this account."});
 Object.assign(translations.ru,{expertInviteAccepted:"Приглашение эксперта принято. Права эксперта теперь связаны с этой учётной записью."});
 Object.assign(translations.el,{expertInviteAccepted:"Η πρόσκληση ειδικού έγινε αποδεκτή. Η πρόσβαση ειδικού συνδέθηκε με αυτόν τον λογαριασμό."});
@@ -240,6 +341,7 @@ async function acceptPendingExpertInvitation(){
   sessionStorage.removeItem('yb-pending-expert-invite');
   const dictionary=translations[document.documentElement.lang]||translations.en;
   setAccountMessage(dictionary.expertInviteAccepted||data.message||'Expert invitation accepted.');
+  await loadAccountRoles();
  }catch(error){
   setAccountMessage(error.message||'Could not accept the expert invitation.',true);
  }
