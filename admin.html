@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#062b4d">
+  <title>YARD BUILD AI — Test Administration</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <a href="/" aria-label="YARD BUILD AI home"><img src="/assets/yard-build-ai-logo.svg" alt="YARD BUILD AI"></a>
+      <span class="environment-badge">TEST ENVIRONMENT</span>
+    </header>
+
+    <section class="admin-card" aria-labelledby="adminTitle">
+      <p class="eyebrow">YARD BUILD AI · PRIVATE AREA</p>
+      <h1 id="adminTitle">Administration</h1>
+      <p class="intro" id="adminIntro">Sign in with an authorised administrator email. A one-time code will be sent to you.</p>
+
+      <form id="requestCodeForm" class="admin-form">
+        <label for="adminEmail">Administrator email</label>
+        <input id="adminEmail" name="email" type="email" autocomplete="username" maxlength="254" value="t35794562262@gmail.com" required>
+        <button type="submit" class="primary-button">Send sign-in code</button>
+      </form>
+
+      <form id="verifyCodeForm" class="admin-form" hidden>
+        <p id="codeNotice" class="notice" role="status"></p>
+        <label for="adminCode">6-digit verification code</label>
+        <input id="adminCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+        <button type="submit" class="primary-button">Verify and sign in</button>
+        <button type="button" class="text-button" id="changeEmail">Use another email</button>
+      </form>
+
+      <p id="adminMessage" class="message" role="status" aria-live="polite"></p>
+
+      <section id="adminWorkspace" hidden>
+        <div class="workspace-heading">
+          <div>
+            <p class="eyebrow">SIGNED-IN ADMINISTRATOR</p>
+            <h2 id="adminIdentity"></h2>
+            <p id="adminRole" class="role-label"></p>
+          </div>
+          <button type="button" class="secondary-button" id="signOutButton">Sign out</button>
+        </div>
+
+        <section class="registry">
+          <div class="registry-heading">
+            <div><p class="eyebrow">ADMINISTRATION</p><h2>Expert registry</h2></div>
+            <button type="button" class="secondary-button" id="refreshExperts">Refresh</button>
+          </div>
+          <p id="registryMessage" class="message" role="status" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Specialisations</th><th>Status</th></tr></thead>
+              <tbody id="expertsTableBody"><tr><td colspan="4">Loading experts…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </section>
+    <footer>YARD BUILD AI · TEST ADMINISTRATION</footer>
+  </main>
+  <script src="/admin.js" defer></script>
+</body>
+</html>
