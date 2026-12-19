@@ -38,7 +38,18 @@ async function loadExperts(){
    const special=document.createElement('td');special.textContent=Array.isArray(expert.specializations)&&expert.specializations.length?expert.specializations.join(', '):'—';
    const status=document.createElement('td');const pill=document.createElement('span');pill.className='status-pill '+String(expert.status||'').toLowerCase();pill.textContent=expert.status||'Unknown';status.append(pill);
    const actions=document.createElement('td');
-   if(['draft','invited'].includes(expert.status)){
+   if(expert.status==='invited'&&expert.invitation_accepted_at){
+    const approveButton=document.createElement('button');approveButton.type='button';approveButton.className='secondary-button';approveButton.textContent='Approve & activate';
+    approveButton.addEventListener('click',async()=>{
+     approveButton.disabled=true;setMessage(registryMessage,'');
+     try{
+      await readJson(await fetch('/api/admin/experts/'+encodeURIComponent(expert.id),{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({status:'active'})}));
+      setMessage(registryMessage,'Expert profile approved and activated.');
+      await loadExperts();
+     }catch(error){setMessage(registryMessage,error.message,true);approveButton.disabled=false}
+    });
+    actions.append(approveButton);
+   }else if(['draft','invited'].includes(expert.status)){
     const inviteButton=document.createElement('button');inviteButton.type='button';inviteButton.className='secondary-button';inviteButton.textContent=expert.status==='invited'?'Resend invitation':'Send invitation';
     inviteButton.addEventListener('click',async()=>{
      inviteButton.disabled=true;setMessage(registryMessage,'');
