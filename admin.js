@@ -60,6 +60,28 @@ verifyCodeForm.addEventListener('submit',async event=>{
  }catch(error){setMessage(adminMessage,error.message,true)}finally{button.disabled=false}
 });
 document.getElementById('changeEmail').addEventListener('click',()=>{verifyCodeForm.hidden=true;requestCodeForm.hidden=false;adminCode.value='';setMessage(adminMessage,'')});
+document.getElementById('createExpertForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const button=form.querySelector('button[type="submit"]');
+ const message=document.getElementById('createExpertMessage');
+ const payload={
+  full_name:document.getElementById('expertName').value.trim(),
+  email:document.getElementById('expertEmail').value.trim(),
+  phone:document.getElementById('expertPhone').value.trim(),
+  specializations:document.getElementById('expertSpecializations').value.split(',').map(value=>value.trim()).filter(Boolean)
+ };
+ button.disabled=true;setMessage(message,'');
+ try{
+  const data=await readJson(await fetch('/api/admin/experts',{
+   method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
+   body:JSON.stringify(payload)
+  }));
+  setMessage(message,'Expert profile created. Invitation is the next step.');
+  form.reset();await loadExperts();
+ }catch(error){setMessage(message,error.message,true)}
+ finally{button.disabled=false}
+});
 document.getElementById('refreshExperts').addEventListener('click',loadExperts);
 document.getElementById('signOutButton').addEventListener('click',async()=>{
  const button=document.getElementById('signOutButton');button.disabled=true;
