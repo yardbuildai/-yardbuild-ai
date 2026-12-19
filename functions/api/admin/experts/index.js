@@ -18,7 +18,10 @@ export async function onRequestGet({ request, env }) {
 
   const result = await env.DB.prepare(
     `SELECT id, email, full_name, phone, specializations_json, qualification,
-            experience_years, status, created_at, updated_at, invited_at, activated_at
+            experience_years, status, created_at, updated_at, invited_at, activated_at,
+            customer_account_id,
+            (SELECT accepted_at FROM expert_invitations i WHERE i.expert_id = experts.id
+              ORDER BY i.created_at DESC LIMIT 1) AS invitation_accepted_at
        FROM experts
       ORDER BY CASE status WHEN 'invited' THEN 0 WHEN 'active' THEN 1 WHEN 'draft' THEN 2 ELSE 3 END,
                full_name COLLATE NOCASE
