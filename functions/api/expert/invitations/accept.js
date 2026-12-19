@@ -39,9 +39,7 @@ export async function onRequestPost({ request, env }) {
   const results = await env.DB.batch([
     env.DB.prepare(
       `UPDATE experts
-          SET customer_account_id = ?, status = 'active',
-              activated_at = COALESCE(activated_at, datetime('now')),
-              updated_at = datetime('now')
+          SET customer_account_id = ?, updated_at = datetime('now')
         WHERE id = ?
           AND lower(email) = lower(?)
           AND status = 'invited'
@@ -87,6 +85,6 @@ export async function onRequestPost({ request, env }) {
     ok: true,
     role: "expert",
     expert: { id: invitation.expert_id, full_name: invitation.full_name },
-    message: "Your expert invitation has been accepted.",
+    message: "Your expert invitation has been accepted and is awaiting administrator approval.",
   });
 }
