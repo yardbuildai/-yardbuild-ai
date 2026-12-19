@@ -21,7 +21,7 @@ export async function onRequestPatch({ request, env, params }) {
 
   const id = String(params.expertId || "");
   if (!validId(id)) return json({ ok: false, error: "Expert not found" }, 404);
-  const existing = await env.DB.prepare("SELECT id FROM experts WHERE id = ?").bind(id).first();
+  const existing = await env.DB.prepare("SELECT id, status, customer_account_id FROM experts WHERE id = ?").bind(id).first();
   if (!existing) return json({ ok: false, error: "Expert not found" }, 404);
 
   let body;
@@ -67,6 +67,17 @@ export async function onRequestPatch({ request, env, params }) {
   if ("status" in body) {
     const value = String(body.status || "");
     if (!statuses.has(value)) return json({ ok: false, error: "Invalid expert status" }, 400);
+    if (value === "active" && existing.status !== "active") {
+      if (!existing.customer_account_id) {
+        return json({ ok: false, error: "The expert must accept the invitation and link an account before activation" }, 409);
+      }
+      const accepted = await env.DB.prepare(
+        "SELECT id FROM expert_invitations WHERE expert_id = ? AND accepted_at IS NOT NULL AND revoked_at IS NULL LIMIT 1"
+      ).bind(id).first();
+      if (!accepted) {
+        return json({ ok: false, error: "A verified expert invitation is required before activation" }, 409);
+      }
+    }
     add("status", value);
     if (value === "invited") sets.push("invited_at = COALESCE(invited_at, datetime('now'))");
     if (value === "active") sets.push("activated_at = COALESCE(activated_at, datetime('now'))");
