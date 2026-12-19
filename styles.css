@@ -134,3 +134,33 @@
 .request-upload-progress[hidden]{display:none}
 .request-upload-progress-track progress{display:block;width:100%;height:9px;accent-color:#f47712}
 .request-upload-progress span{font-size:11px;font-weight:700;color:var(--muted)}
+
+
+/* Reference layout alignment: keep the desktop before/after image framed like the approved web screenshot. */
+@media(min-width:761px){
+  .hero-gallery{
+    top:53px;
+    right:clamp(34px,6.7vw,124px);
+    bottom:47px;
+    width:min(450px,30vw);
+    border-radius:0;
+  }
+}
+@media(min-width:761px) and (max-width:1100px){
+  .hero-gallery{
+    top:40px;
+    right:34px;
+    bottom:40px;
+    width:min(400px,38vw);
+  }
+}
+
+/* Small-screen header fit: retain all navigation actions without horizontal overflow. */
+@media(max-width:380px){
+  .site-header{padding-inline:10px;gap:6px}
+  .brand{flex-basis:112px}
+  .header-actions{gap:5px}
+  .account-button{padding:5px 7px;font-size:9px}
+  .language-picker select{padding:5px 5px;font-size:10px}
+  .menu-toggle{padding:3px;font-size:22px}
+}
