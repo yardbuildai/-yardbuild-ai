@@ -37,7 +37,20 @@ async function loadExperts(){
    const email=document.createElement('td');email.textContent=expert.email||'—';
    const special=document.createElement('td');special.textContent=Array.isArray(expert.specializations)&&expert.specializations.length?expert.specializations.join(', '):'—';
    const status=document.createElement('td');const pill=document.createElement('span');pill.className='status-pill '+String(expert.status||'').toLowerCase();pill.textContent=expert.status||'Unknown';status.append(pill);
-   row.append(name,email,special,status);tableBody.append(row);
+   const actions=document.createElement('td');
+   if(['draft','invited'].includes(expert.status)){
+    const inviteButton=document.createElement('button');inviteButton.type='button';inviteButton.className='secondary-button';inviteButton.textContent=expert.status==='invited'?'Resend invitation':'Send invitation';
+    inviteButton.addEventListener('click',async()=>{
+     inviteButton.disabled=true;setMessage(registryMessage,'');
+     try{
+      const result=await readJson(await fetch('/api/admin/experts/'+encodeURIComponent(expert.id)+'/invite',{method:'POST',credentials:'same-origin'}));
+      setMessage(registryMessage,result.message||'Invitation sent.');
+      await loadExperts();
+     }catch(error){setMessage(registryMessage,error.message,true);inviteButton.disabled=false}
+    });
+    actions.append(inviteButton);
+   }else{actions.textContent='—'}
+   row.append(name,email,special,status,actions);tableBody.append(row);
   }
  }catch(error){tableBody.replaceChildren();setMessage(registryMessage,error.message,true)}
 }
@@ -77,7 +90,7 @@ document.getElementById('createExpertForm').addEventListener('submit',async even
    method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
    body:JSON.stringify(payload)
   }));
-  setMessage(message,'Expert profile created. Invitation is the next step.');
+  setMessage(message,'Expert profile created. You can now send an invitation from the expert registry.');
   form.reset();await loadExperts();
  }catch(error){setMessage(message,error.message,true)}
  finally{button.disabled=false}
