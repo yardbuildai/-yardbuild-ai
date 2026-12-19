@@ -14,6 +14,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Expert registry is unavailable" }, 503);
   const admin = await currentAdmin(request, env);
   if (!admin) return json({ ok: false, authenticated: false }, 401);
+  if (!canManage(admin)) return json({ ok: false, error: "Insufficient permissions" }, 403);
 
   const result = await env.DB.prepare(
     `SELECT id, email, full_name, phone, specializations_json, qualification,
