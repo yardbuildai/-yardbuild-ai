@@ -44,10 +44,18 @@ export function cookieValue(request, name) {
 
 export async function currentAdmin(request, env) {
   const token = cookieValue(request, "yb_admin_session");
-  if (!token) return null;
+  if (!token || !env.DB) return null;
   const hash = await sha256(token);
+  // Read the current allowlist role and status on every request. Revoking an
+  // administrator therefore invalidates existing sessions immediately.
   const row = await env.DB.prepare(
-    "SELECT email, role FROM admin_sessions WHERE id_hash = ? AND revoked_at IS NULL AND expires_at > datetime('now')"
+    `SELECT s.email, a.role
+       FROM admin_sessions s
+       JOIN admin_allowlist a ON a.email = s.email
+      WHERE s.id_hash = ?
+        AND s.revoked_at IS NULL
+        AND s.expires_at > datetime('now')
+        AND a.status = 'active'`
   ).bind(hash).first();
   if (!row) return null;
   await env.DB.prepare(
