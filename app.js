@@ -211,4 +211,38 @@ document.getElementById('uploadDocumentForm').addEventListener('submit',async ev
 document.getElementById('refreshRequests').addEventListener('click',loadCustomerRequests);
 document.getElementById('backToRequests').addEventListener('click',()=>{requestDetail.hidden=true;requestDetailEmpty.hidden=false;activeRequestId=null;loadCustomerRequests()});
 
+
+Object.assign(translations.en,{expertInviteAccepted:"Your expert invitation has been accepted. Expert access is now linked to this account."});
+Object.assign(translations.ru,{expertInviteAccepted:"Приглашение эксперта принято. Права эксперта теперь связаны с этой учётной записью."});
+Object.assign(translations.el,{expertInviteAccepted:"Η πρόσκληση ειδικού έγινε αποδεκτή. Η πρόσβαση ειδικού συνδέθηκε με αυτόν τον λογαριασμό."});
+Object.assign(translations.de,{expertInviteAccepted:"Die Experteneinladung wurde angenommen. Der Expertenzugang ist jetzt mit diesem Konto verknüpft."});
+Object.assign(translations.ro,{expertInviteAccepted:"Invitația de expert a fost acceptată. Accesul de expert este acum asociat acestui cont."});
+
+const inviteFromUrl=new URLSearchParams(window.location.search).get('expert_invite');
+if(inviteFromUrl){
+ sessionStorage.setItem('yb-pending-expert-invite',inviteFromUrl);
+ history.replaceState(null,document.title,window.location.pathname+window.location.hash);
+}
+async function acceptPendingExpertInvitation(){
+ const token=sessionStorage.getItem('yb-pending-expert-invite');
+ if(!token)return;
+ try{
+  const response=await fetch('/api/expert/invitations/accept',{
+   method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
+   body:JSON.stringify({token})
+  });
+  const data=await response.json();
+  if(!response.ok){
+   if(response.status===400||response.status===409)sessionStorage.removeItem('yb-pending-expert-invite');
+   setAccountMessage(data.error||'Could not accept the expert invitation.',true);
+   return;
+  }
+  sessionStorage.removeItem('yb-pending-expert-invite');
+  const dictionary=translations[document.documentElement.lang]||translations.en;
+  setAccountMessage(dictionary.expertInviteAccepted||data.message||'Expert invitation accepted.');
+ }catch(error){
+  setAccountMessage(error.message||'Could not accept the expert invitation.',true);
+ }
+}
+
 checkCustomerSession();
