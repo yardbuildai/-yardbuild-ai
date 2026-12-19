@@ -1,0 +1,70 @@
+const requestCodeForm=document.getElementById('requestCodeForm');
+const verifyCodeForm=document.getElementById('verifyCodeForm');
+const adminWorkspace=document.getElementById('adminWorkspace');
+const adminEmail=document.getElementById('adminEmail');
+const adminCode=document.getElementById('adminCode');
+const adminMessage=document.getElementById('adminMessage');
+const registryMessage=document.getElementById('registryMessage');
+const tableBody=document.getElementById('expertsTableBody');
+const codeNotice=document.getElementById('codeNotice');
+const setMessage=(node,message,isError=false)=>{node.textContent=message;node.classList.toggle('error',isError)};
+async function readJson(response){let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||'The request could not be completed.');return data}
+function showWorkspace(admin){
+ requestCodeForm.hidden=true;verifyCodeForm.hidden=true;adminWorkspace.hidden=false;
+ document.getElementById('adminIntro').hidden=true;
+ document.getElementById('adminIdentity').textContent=admin.email;
+ document.getElementById('adminRole').textContent='Role: '+admin.role;
+ setMessage(adminMessage,'');
+ loadExperts();
+}
+function showLogin(){
+ adminWorkspace.hidden=true;requestCodeForm.hidden=false;verifyCodeForm.hidden=true;
+ document.getElementById('adminIntro').hidden=false;
+}
+async function loadExperts(){
+ tableBody.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=4;cell.textContent='Loading experts…';loading.append(cell);tableBody.append(loading);
+ setMessage(registryMessage,'');
+ try{
+  const data=await readJson(await fetch('/api/admin/experts',{credentials:'same-origin',cache:'no-store'}));
+  tableBody.replaceChildren();
+  const experts=Array.isArray(data.experts)?data.experts:[];
+  if(!experts.length){const row=document.createElement('tr');const empty=document.createElement('td');empty.colSpan=4;empty.textContent='No experts have been added yet.';row.append(empty);tableBody.append(row);return}
+  for(const expert of experts){
+   const row=document.createElement('tr');
+   const name=document.createElement('td');name.textContent=expert.full_name||'—';
+   const email=document.createElement('td');email.textContent=expert.email||'—';
+   const special=document.createElement('td');special.textContent=Array.isArray(expert.specializations)&&expert.specializations.length?expert.specializations.join(', '):'—';
+   const status=document.createElement('td');const pill=document.createElement('span');pill.className='status-pill '+String(expert.status||'').toLowerCase();pill.textContent=expert.status||'Unknown';status.append(pill);
+   row.append(name,email,special,status);tableBody.append(row);
+  }
+ }catch(error){tableBody.replaceChildren();setMessage(registryMessage,error.message,true);if(/sign in|authenticated/i.test(error.message))showLogin()}
+}
+requestCodeForm.addEventListener('submit',async event=>{
+ event.preventDefault();setMessage(adminMessage,'');
+ const button=requestCodeForm.querySelector('button[type="submit"]');button.disabled=true;
+ try{
+  const data=await readJson(await fetch('/api/admin/request-code',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:adminEmail.value.trim()})}));
+  codeNotice.textContent=data.message||'If authorised, a sign-in code has been sent.';
+  requestCodeForm.hidden=true;verifyCodeForm.hidden=false;adminCode.focus();
+ }catch(error){setMessage(adminMessage,error.message,true)}finally{button.disabled=false}
+});
+verifyCodeForm.addEventListener('submit',async event=>{
+ event.preventDefault();setMessage(adminMessage,'');
+ const button=verifyCodeForm.querySelector('button[type="submit"]');button.disabled=true;
+ try{
+  const data=await readJson(await fetch('/api/admin/verify-code',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:adminEmail.value.trim(),code:adminCode.value.trim()})}));
+  if(!data.admin)throw new Error('The server did not return an administrator session.');
+  showWorkspace(data.admin);
+ }catch(error){setMessage(adminMessage,error.message,true)}finally{button.disabled=false}
+});
+document.getElementById('changeEmail').addEventListener('click',()=>{verifyCodeForm.hidden=true;requestCodeForm.hidden=false;adminCode.value='';setMessage(adminMessage,'')});
+document.getElementById('refreshExperts').addEventListener('click',loadExperts);
+document.getElementById('signOutButton').addEventListener('click',async()=>{
+ const button=document.getElementById('signOutButton');button.disabled=true;
+ try{await readJson(await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin'}));showLogin();setMessage(adminMessage,'You have signed out.')}
+ catch(error){setMessage(adminMessage,error.message,true)}finally{button.disabled=false}
+});
+(async()=>{
+ try{const response=await fetch('/api/admin/session',{credentials:'same-origin',cache:'no-store'});if(response.ok){const data=await response.json();if(data.authenticated&&data.admin){showWorkspace(data.admin);return}}}catch{}
+ showLogin();
+})();
