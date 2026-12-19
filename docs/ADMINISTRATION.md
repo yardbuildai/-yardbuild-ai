@@ -42,12 +42,20 @@ OTP hashes and session hashes are stored in D1. OTP attempts are limited to five
 - Validate file type, size and ownership; private R2 objects, signed short-lived access URLs.
 - Keep TEST and PRODUCTION databases, buckets, secrets and mail credentials separate.
 
-## Next implementation sequence
-1. Apply `0002_admin_auth_additive.sql` to TEST D1 only.
-2. Configure the three TEST environment variables above.
-3. Verify OTP delivery, login, session persistence and logout on the TEST site.
-4. Add protected admin UI and authorization middleware for each admin API.
-5. Add enquiries, customer, photo and AI operations.
-6. Add automated checks and a manual desktop/mobile test matrix.
+## TEST administrator portal
+- Open `/admin.html` on the TEST Pages domain. The page is intentionally not linked from the public navigation and is marked `noindex,nofollow`.
+- The portal uses only `/api/admin/*` endpoints and the separate `yb_admin_session` HttpOnly cookie. It does not read or modify the customer `yb_customer_session` cookie.
+- After sign-in it displays the authenticated administrator identity and a read-only list of experts from `/api/admin/experts`.
+- Expert registry reads and writes are limited server-side to `super_admin` and `admin` roles. The customer-facing endpoints are unchanged.
+- Existing sessions are checked against the current allowlist status on every request; revoking an administrator invalidates their existing session.
+
+## Next activation and verification sequence
+1. Confirm `0002_admin_auth_additive.sql` has been applied to TEST D1 only. Do not apply `0001_admin_foundation.sql` to the legacy TEST database.
+2. Confirm `0005_experts_registry.sql` has been applied to TEST D1 so the `experts` table exists.
+3. Configure `RESEND_API_KEY`, `ADMIN_FROM_EMAIL` and `AUTH_SECRET` in the TEST Pages project only.
+4. Wait for the TEST branch deployment, then open `/admin.html` on the TEST domain.
+5. Verify OTP delivery to the allowlisted administrator, login, session persistence, expert registry loading and logout.
+6. Verify customer login still works independently and that a customer session cannot access `/api/admin/experts`.
+7. Do not copy these settings or changes into Production until TEST checks pass.
 
 Do not expose an admin route as a security boundary until server-side authorization is live.
