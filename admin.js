@@ -22,7 +22,7 @@ function showLogin(){
  window.location.replace('/#account');
 }
 async function loadExperts(){
- tableBody.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=4;cell.textContent='Loading experts…';loading.append(cell);tableBody.append(loading);
+ tableBody.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=5;cell.textContent='Loading experts…';loading.append(cell);tableBody.append(loading);
  setMessage(registryMessage,'');
  try{
   const response=await fetch('/api/admin/experts',{credentials:'same-origin',cache:'no-store'});
@@ -30,7 +30,7 @@ async function loadExperts(){
   const data=await readJson(response);
   tableBody.replaceChildren();
   const experts=Array.isArray(data.experts)?data.experts:[];
-  if(!experts.length){const row=document.createElement('tr');const empty=document.createElement('td');empty.colSpan=4;empty.textContent='No experts have been added yet.';row.append(empty);tableBody.append(row);return}
+  if(!experts.length){const row=document.createElement('tr');const empty=document.createElement('td');empty.colSpan=5;empty.textContent='No experts have been added yet.';row.append(empty);tableBody.append(row);return}
   for(const expert of experts){
    const row=document.createElement('tr');
    const name=document.createElement('td');name.textContent=expert.full_name||'—';
