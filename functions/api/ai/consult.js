@@ -1,9 +1,10 @@
 import { json, sameOrigin } from "../auth/_auth.js";
-import { detectAllowedType } from "../requests/_documents.js";
+import { detectAllowedType, encryptDocument, safeFileName } from "../requests/_documents.js";
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_TEXT = 2500, MAX_HISTORY = 8, MAX_IMAGES = 4;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024, MAX_TOTAL_SIZE = 16 * 1024 * 1024;
+const validId = (value) => /^[0-9a-f-]{36}$/i.test(value || "");
 
 function toBase64(bytes) {
   let binary = "";
@@ -31,6 +32,10 @@ export async function onRequestPost({ request, env }) {
   let form;
   try { form = await request.formData(); } catch { return json({ ok: false, error: "Invalid consultation request." }, 400); }
   const text = String(form.get("message") || "").trim();
+  const conversationId = String(form.get("conversation_id") || "");
+  const language = String(form.get("language") || "en").toLowerCase();
+  if (!validId(conversationId)) return json({ ok: false, error: "Consultation session is invalid. Please start a new consultation." }, 400);
+  if (!["en","el","ru","de","ro"].includes(language)) return json({ ok: false, error: "Unsupported language." }, 400);
   if (!text || text.length > MAX_TEXT) return json({ ok: false, error: "Message must be between 1 and 2,500 characters." }, 400);
   let history = [];
   try { history = JSON.parse(String(form.get("history") || "[]")); } catch { return json({ ok: false, error: "Invalid conversation history." }, 400); }
@@ -48,6 +53,11 @@ export async function onRequestPost({ request, env }) {
     window_started_at = CASE WHEN excluded.window_started_at - guest_ai_limits.window_started_at >= 600 THEN excluded.window_started_at ELSE guest_ai_limits.window_started_at END
     RETURNING request_count`).bind(ipHash, now).first();
   if (Number(limit?.request_count || 0) > 15) return json({ ok: false, error: "You have reached the consultation limit. Please wait a few minutes and try again." }, 429);
+  const existingConversation = await env.DB.prepare(
+    "SELECT id, status FROM guest_ai_conversations WHERE id = ? AND ip_hash = ?"
+  ).bind(conversationId, ipHash).first();
+  if (existingConversation?.status === "claimed") return json({ ok: false, error: "This consultation has already been transferred to a project." }, 409);
+
   const content = [{ type: "text", text }];
   for (const file of files) {
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -61,7 +71,47 @@ export async function onRequestPost({ request, env }) {
     const result = await env.AI.run(model, { messages, max_tokens: 900, temperature: 0.35 });
     const answer = result?.response || result?.choices?.[0]?.message?.content || result?.output_text;
     if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty model response");
-    return json({ ok: true, answer: answer.trim(), model }, 200, { "Cache-Control": "no-store" });
+    const stored = [];
+    try {
+      for (const file of files) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const mimeType = detectAllowedType(bytes);
+        const documentId = crypto.randomUUID();
+        const storageKey = "guest-ai/" + conversationId + "/" + documentId + ".enc";
+        const encrypted = await encryptDocument(bytes, env.AUTH_SECRET);
+        await env.DOCS.put(storageKey, encrypted, {
+          httpMetadata: { contentType: "application/octet-stream", cacheControl: "private, no-store" },
+          customMetadata: { encryption: "AES-256-GCM", documentId }
+        });
+        stored.push({ id: documentId, storageKey, fileName: safeFileName(file.name), mimeType, size: file.size });
+      }
+      const statements = [];
+      if (!existingConversation) {
+        statements.push(env.DB.prepare(
+          "INSERT INTO guest_ai_conversations (id, ip_hash, language) VALUES (?, ?, ?)"
+        ).bind(conversationId, ipHash, language));
+      } else {
+        statements.push(env.DB.prepare(
+          "UPDATE guest_ai_conversations SET updated_at = datetime('now'), language = ? WHERE id = ? AND ip_hash = ? AND status = 'open'"
+        ).bind(language, conversationId, ipHash));
+      }
+      statements.push(
+        env.DB.prepare("INSERT INTO guest_ai_messages (id, conversation_id, role, message) VALUES (?, ?, 'user', ?)")
+          .bind(crypto.randomUUID(), conversationId, text || "Please review the attached property photos."),
+        env.DB.prepare("INSERT INTO guest_ai_messages (id, conversation_id, role, message) VALUES (?, ?, 'assistant', ?)")
+          .bind(crypto.randomUUID(), conversationId, answer.trim())
+      );
+      for (const doc of stored) {
+        statements.push(env.DB.prepare(
+          "INSERT INTO guest_ai_documents (id, conversation_id, file_name, mime_type, file_size, storage_key, encryption_status) VALUES (?, ?, ?, ?, ?, ?, 'encrypted')"
+        ).bind(doc.id, conversationId, doc.fileName, doc.mimeType, doc.size, doc.storageKey));
+      }
+      await env.DB.batch(statements);
+    } catch (storageError) {
+      await Promise.all(stored.map(doc => env.DOCS.delete(doc.storageKey).catch(() => null)));
+      throw storageError;
+    }
+    return json({ ok: true, conversation_id: conversationId, answer: answer.trim(), model, saved_photos: stored.length }, 200, { "Cache-Control": "no-store" });
   } catch {
     return json({ ok: false, error: "The AI consultant could not complete the request. Please try again." }, 502);
   }
