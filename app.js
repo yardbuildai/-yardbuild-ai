@@ -99,7 +99,7 @@ function showExpertRequestsMessage(message,isError=false){
 function makeExpertRequestCard(item){
  const button=document.createElement('button');button.type='button';
  button.className='request-card'+(item.id===activeExpertRequestId?' active':'');
- const title=document.createElement('strong');title.textContent=item.title||'Request';
+ const title=document.createElement('strong');title.textContent=(item.project_number?item.project_number+' · ':'')+(item.title||'Request');
  const meta=document.createElement('span');meta.className='request-card-meta';
  meta.textContent=tr(statusKey(item.status))+' · '+formatRequestDate(item.updated_at||item.created_at);
  button.append(title,meta);
@@ -134,7 +134,7 @@ async function openExpertRequest(id){
  try{
   const response=await fetch('/api/expert/requests/'+encodeURIComponent(id),{credentials:'same-origin',cache:'no-store'});
   const data=await response.json();if(!response.ok)throw new Error(data.error||tr('loadFailed'));
-  document.getElementById('expertDetailTitle').textContent=data.request.title;
+  document.getElementById('expertDetailTitle').textContent=(data.request.project_number?data.request.project_number+' · ':'')+data.request.title;
   document.getElementById('expertDetailDescription').textContent=data.request.description;
   const status=document.getElementById('expertDetailStatus');status.textContent=tr(statusKey(data.request.status));status.className='request-status '+data.request.status;
   const messages=document.getElementById('expertRequestMessages');messages.replaceChildren();
@@ -158,7 +158,7 @@ const statusKey=(status)=>status==='in_progress'?'statusInProgress':status==='wa
 const formatRequestDate=(value)=>{if(!value)return '';const date=new Date(value.replace(' ','T')+'Z');return Number.isNaN(date.getTime())?value:date.toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'})};
 function makeRequestCard(item){
  const button=document.createElement('button');button.type='button';button.className='request-card'+(item.id===activeRequestId?' active':'');
- const title=document.createElement('strong');title.textContent=item.title;
+ const title=document.createElement('strong');title.textContent=(item.project_number?item.project_number+' · ':'')+item.title;
  const meta=document.createElement('span');meta.className='request-card-meta';meta.textContent=tr(statusKey(item.status))+' · '+formatRequestDate(item.updated_at||item.created_at);
  button.append(title,meta);button.addEventListener('click',()=>openCustomerRequest(item.id));return button;
 }
@@ -182,7 +182,7 @@ async function openCustomerRequest(id){
  try{
   const response=await fetch('/api/requests/'+encodeURIComponent(id),{credentials:'same-origin'});
   const data=await response.json();if(!response.ok)throw new Error(data.error||tr('loadFailed'));
-  document.getElementById('detailTitle').textContent=data.request.title;
+  document.getElementById('detailTitle').textContent=(data.request.project_number?data.request.project_number+' · ':'')+data.request.title;
   document.getElementById('detailDescription').textContent=data.request.description;
   const status=document.getElementById('detailStatus');status.textContent=tr(statusKey(data.request.status));status.className='request-status '+data.request.status;
   const documentList=document.getElementById('requestDocuments');documentList.replaceChildren();
