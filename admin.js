@@ -155,6 +155,65 @@ async function showClientRequest(requestId){
   panel.scrollIntoView({behavior:'smooth',block:'start'});
  }catch(error){setMessage(message,error.message,true)}
 }
+
+function csvValues(value){return Array.isArray(value)?value.join(', '):''}
+function openExpertProfile(expert){
+ const panel=document.getElementById('expertProfileEditor');
+ panel.hidden=false;
+ panel.dataset.expertId=expert.id;
+ document.getElementById('expertProfileHeading').textContent='Edit profile · '+(expert.full_name||expert.email);
+ document.getElementById('editExpertName').value=expert.full_name||'';
+ document.getElementById('editExpertEmail').value=expert.email||'';
+ document.getElementById('editExpertPhone').value=expert.phone||'';
+ document.getElementById('editExpertSpecializations').value=csvValues(expert.specializations);
+ document.getElementById('editExpertQualification').value=expert.qualification||'';
+ document.getElementById('editExpertExperience').value=expert.experience_years??'';
+ document.getElementById('editExpertLanguages').value=csvValues(expert.languages);
+ document.getElementById('editExpertServiceAreas').value=csvValues(expert.service_areas);
+ document.getElementById('editExpertAvailability').value=expert.availability_status||'unknown';
+ document.getElementById('editExpertWorkload').value=expert.workload_capacity??'';
+ document.getElementById('expertPerformanceSummary').textContent='Completed projects: '+(expert.completed_jobs??0)+' · Average rating: '+(expert.rating_average==null?'Not rated':Number(expert.rating_average).toFixed(1)+'/5')+'. These metrics are read-only.';
+ setMessage(document.getElementById('expertProfileMessage'),'');
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('closeExpertProfile').addEventListener('click',()=>{
+ document.getElementById('expertProfileEditor').hidden=true;
+});
+document.getElementById('expertProfileForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const panel=document.getElementById('expertProfileEditor');
+ const expertId=panel.dataset.expertId;
+ if(!expertId)return;
+ const button=form.querySelector('button[type="submit"]');
+ const message=document.getElementById('expertProfileMessage');
+ const list=id=>document.getElementById(id).value.split(',').map(value=>value.trim()).filter(Boolean);
+ const payload={
+  full_name:document.getElementById('editExpertName').value.trim(),
+  email:document.getElementById('editExpertEmail').value.trim(),
+  phone:document.getElementById('editExpertPhone').value.trim(),
+  specializations:list('editExpertSpecializations'),
+  qualification:document.getElementById('editExpertQualification').value.trim(),
+  experience_years:document.getElementById('editExpertExperience').value,
+  languages:list('editExpertLanguages'),
+  service_areas:list('editExpertServiceAreas'),
+  availability_status:document.getElementById('editExpertAvailability').value,
+  workload_capacity:document.getElementById('editExpertWorkload').value
+ };
+ button.disabled=true;setMessage(message,'Saving expert profile…');
+ try{
+  await readJson(await fetch('/api/admin/experts/'+encodeURIComponent(expertId),{
+   method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload)
+  }));
+  setMessage(message,'Expert profile saved.');
+  await loadExperts();
+  const updated=await readJson(await fetch('/api/admin/experts',{credentials:'same-origin',cache:'no-store'}));
+  const saved=(updated.experts||[]).find(item=>item.id===expertId);
+  if(saved)openExpertProfile(saved);
+ }catch(error){setMessage(message,error.message,true)}
+ finally{button.disabled=false}
+});
+
 async function loadExperts(){
  tableBody.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=5;cell.textContent='Loading experts…';loading.append(cell);tableBody.append(loading);
  setMessage(registryMessage,'');
@@ -172,6 +231,9 @@ async function loadExperts(){
    const special=document.createElement('td');special.textContent=Array.isArray(expert.specializations)&&expert.specializations.length?expert.specializations.join(', '):'—';
    const status=document.createElement('td');const pill=document.createElement('span');pill.className='status-pill '+String(expert.status||'').toLowerCase();pill.textContent=expert.status||'Unknown';status.append(pill);
    const actions=document.createElement('td');
+   const profileButton=document.createElement('button');profileButton.type='button';profileButton.className='secondary-button';profileButton.textContent='Edit profile';
+   profileButton.addEventListener('click',()=>openExpertProfile(expert));
+   actions.append(profileButton);
    if(expert.status==='invited'&&expert.invitation_accepted_at){
     const approveButton=document.createElement('button');approveButton.type='button';approveButton.className='secondary-button';approveButton.textContent='Approve & activate';
     approveButton.addEventListener('click',async()=>{
@@ -313,7 +375,13 @@ document.getElementById('createExpertForm').addEventListener('submit',async even
   full_name:document.getElementById('expertName').value.trim(),
   email:document.getElementById('expertEmail').value.trim(),
   phone:document.getElementById('expertPhone').value.trim(),
-  specializations:document.getElementById('expertSpecializations').value.split(',').map(value=>value.trim()).filter(Boolean)
+  specializations:document.getElementById('expertSpecializations').value.split(',').map(value=>value.trim()).filter(Boolean),
+  qualification:document.getElementById('expertQualification').value.trim(),
+  experience_years:document.getElementById('expertExperience').value,
+  languages:document.getElementById('expertLanguages').value.split(',').map(value=>value.trim()).filter(Boolean),
+  service_areas:document.getElementById('expertServiceAreas').value.split(',').map(value=>value.trim()).filter(Boolean),
+  availability_status:document.getElementById('expertAvailability').value,
+  workload_capacity:document.getElementById('expertWorkload').value
  };
  button.disabled=true;setMessage(message,'');
  try{
