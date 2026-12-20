@@ -48,32 +48,7 @@
 
 
 
-        <section class="registry" id="auditLogSection" hidden>
-          <div class="registry-heading">
-            <div><p class="eyebrow">SECURITY &amp; COMPLIANCE</p><h2>Administrator activity log</h2></div>
-            <button type="button" class="secondary-button" id="refreshAuditLog">Refresh</button>
-          </div>
-          <p class="role-label">Recent administrator sign-ins, access changes and project-management actions. Only authorised administrators can view this log.</p>
-          <div class="audit-filters">
-            <label for="auditActorFilter">Administrator email</label>
-            <input id="auditActorFilter" type="email" maxlength="254" placeholder="Filter by exact email">
-            <label for="auditOutcomeFilter">Outcome</label>
-            <select id="auditOutcomeFilter">
-              <option value="">All outcomes</option>
-              <option value="success">Success</option>
-              <option value="denied">Denied</option>
-              <option value="error">Error</option>
-            </select>
-            <button type="button" class="secondary-button" id="applyAuditFilters">Apply filters</button>
-          </div>
-          <p id="auditLogMessage" class="message" role="status" aria-live="polite"></p>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Date / time</th><th>Administrator</th><th>Role</th><th>Action</th><th>Outcome</th><th>Details</th></tr></thead>
-              <tbody id="auditLogTableBody"><tr><td colspan="6">Sign in to view activity.</td></tr></tbody>
-            </table>
-          </div>
-        </section>
+        
 
         <section id="contentManagerNotice" class="request-details" hidden>
           <p class="eyebrow">CONTENT MANAGEMENT</p>
@@ -82,33 +57,7 @@
         </section>
 
 
-        <section class="registry" id="administratorManagement" hidden>
-          <div class="registry-heading">
-            <div><p class="eyebrow">ACCESS CONTROL</p><h2>Administrator management</h2></div>
-            <button type="button" class="secondary-button" id="refreshAdministrators">Refresh</button>
-          </div>
-          <p class="role-label">Only the super administrator can add, change or revoke administrator access.</p>
-          <p id="administratorsMessage" class="message" role="status" aria-live="polite"></p>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Access</th></tr></thead>
-              <tbody id="administratorsTableBody"><tr><td colspan="4">Loading administrators…</td></tr></tbody>
-            </table>
-          </div>
-          <form id="createAdministratorForm" class="admin-form admin-create-form">
-            <h3>Add administrator</h3>
-            <label for="newAdminEmail">Email address</label>
-            <input id="newAdminEmail" type="email" maxlength="254" required>
-            <label for="newAdminRole">Role</label>
-            <select id="newAdminRole" required>
-              <option value="admin">Administrator</option>
-              <option value="support">Support</option>
-              <option value="content_manager">Content manager</option>
-            </select>
-            <button type="submit" class="primary-button">Add administrator</button>
-            <p id="createAdministratorMessage" class="message" role="status" aria-live="polite"></p>
-          </form>
-        </section>
+        
 
         <section class="registry client-requests">
           <div class="registry-heading">
@@ -233,6 +182,63 @@
               <p id="expertProfileMessage" class="message" role="status" aria-live="polite"></p>
             </form>
           </section>
+
+        <!-- Secondary administration tools are intentionally placed after expert assignment and team management. -->
+        <section class="registry" id="auditLogSection" hidden>
+          <div class="registry-heading">
+            <div><p class="eyebrow">SECURITY &amp; COMPLIANCE</p><h2>Administrator activity log</h2></div>
+            <button type="button" class="secondary-button" id="refreshAuditLog">Refresh</button>
+          </div>
+          <p class="role-label">Recent administrator sign-ins, access changes and project-management actions. Only authorised administrators can view this log.</p>
+          <div class="audit-filters">
+            <label for="auditActorFilter">Administrator email</label>
+            <input id="auditActorFilter" type="email" maxlength="254" placeholder="Filter by exact email">
+            <label for="auditOutcomeFilter">Outcome</label>
+            <select id="auditOutcomeFilter">
+              <option value="">All outcomes</option>
+              <option value="success">Success</option>
+              <option value="denied">Denied</option>
+              <option value="error">Error</option>
+            </select>
+            <button type="button" class="secondary-button" id="applyAuditFilters">Apply filters</button>
+          </div>
+          <p id="auditLogMessage" class="message" role="status" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date / time</th><th>Administrator</th><th>Role</th><th>Action</th><th>Outcome</th><th>Details</th></tr></thead>
+              <tbody id="auditLogTableBody"><tr><td colspan="6">Sign in to view activity.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="registry" id="administratorManagement" hidden>
+          <div class="registry-heading">
+            <div><p class="eyebrow">ACCESS CONTROL</p><h2>Administrator management</h2></div>
+            <button type="button" class="secondary-button" id="refreshAdministrators">Refresh</button>
+          </div>
+          <p class="role-label">Only the super administrator can add, change or revoke administrator access.</p>
+          <p id="administratorsMessage" class="message" role="status" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Access</th></tr></thead>
+              <tbody id="administratorsTableBody"><tr><td colspan="4">Loading administrators…</td></tr></tbody>
+            </table>
+          </div>
+          <form id="createAdministratorForm" class="admin-form admin-create-form">
+            <h3>Add administrator</h3>
+            <label for="newAdminEmail">Email address</label>
+            <input id="newAdminEmail" type="email" maxlength="254" required>
+            <label for="newAdminRole">Role</label>
+            <select id="newAdminRole" required>
+              <option value="admin">Administrator</option>
+              <option value="support">Support</option>
+              <option value="content_manager">Content manager</option>
+            </select>
+            <button type="submit" class="primary-button">Add administrator</button>
+            <p id="createAdministratorMessage" class="message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
 
 
       </section>
