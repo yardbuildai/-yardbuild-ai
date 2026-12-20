@@ -11,7 +11,7 @@ export async function onRequestGet({ request, env, params }) {
   if (!validId(id)) return json({ ok: false, error: "Request not found" }, 404);
 
   const item = await env.DB.prepare(
-    `SELECT id, title, description, status, created_at, updated_at, closed_at
+    `SELECT id, project_number, title, description, status, created_at, updated_at, closed_at
        FROM customer_requests
       WHERE id = ? AND customer_id = ?`
   ).bind(id, customer.id).first();
