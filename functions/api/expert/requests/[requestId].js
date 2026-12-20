@@ -1,4 +1,5 @@
 import { currentCustomer, json } from "../../auth/_auth.js";
+import { ensureProjectNumbers } from "../../_project-numbers.js";
 
 const validId = (value) => /^[0-9a-f-]{36}$/i.test(value || "");
 
@@ -13,6 +14,7 @@ export async function onRequestGet({ request, env, params }) {
       LIMIT 1`
   ).bind(customer.id).first();
   if (!expert) return json({ ok: false, error: "Active expert access is required" }, 403);
+  await ensureProjectNumbers(env.DB);
 
   const requestId = String(params.requestId || "");
   if (!validId(requestId)) return json({ ok: false, error: "Request not found" }, 404);
