@@ -37,7 +37,11 @@ export async function onRequestGet({ request, env }) {
     env.DB.prepare("SELECT role, message, created_at FROM guest_ai_messages WHERE conversation_id = ? ORDER BY created_at ASC LIMIT 100").bind(id).all(),
     env.DB.prepare("SELECT id, file_name, mime_type, file_size, created_at FROM guest_ai_documents WHERE conversation_id = ? ORDER BY created_at ASC").bind(id).all()
   ]);
-  return json({ ok: true, conversation, messages: messages.results || [], documents: documents.results || [] });
+  const photoDocuments = (documents.results || []).map((document) => ({
+    ...document,
+    url: "/api/ai/photo?id=" + encodeURIComponent(document.id) + "&conversation_id=" + encodeURIComponent(id)
+  }));
+  return json({ ok: true, conversation, messages: messages.results || [], documents: photoDocuments });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -129,7 +133,14 @@ export async function onRequestPost({ request, env }) {
       await Promise.all(stored.map(doc => env.DOCS.delete(doc.storageKey).catch(() => null)));
       throw storageError;
     }
-    return json({ ok: true, conversation_id: conversationId, answer: answer.trim(), model, saved_photos: stored.length }, 200, { "Cache-Control": "no-store" });
+    const photoDocuments = stored.map((document) => ({
+      id: document.id,
+      file_name: document.fileName,
+      mime_type: document.mimeType,
+      file_size: document.size,
+      url: "/api/ai/photo?id=" + encodeURIComponent(document.id) + "&conversation_id=" + encodeURIComponent(conversationId)
+    }));
+    return json({ ok: true, conversation_id: conversationId, answer: answer.trim(), model, saved_photos: stored.length, documents: photoDocuments }, 200, { "Cache-Control": "no-store" });
   } catch {
     return json({ ok: false, error: "The AI consultant could not complete the request. Please try again." }, 502);
   }
