@@ -30,7 +30,7 @@ export async function onRequestGet({ request, env, params }) {
         WHERE request_id = ? ORDER BY created_at ASC LIMIT 500`
     ).bind(requestId).all(),
     env.DB.prepare(
-      `SELECT id, file_name, mime_type, file_size, encryption_status, created_at
+      `SELECT id, file_name, mime_type, file_size, uploaded_by_type, uploaded_by_id, encryption_status, created_at
          FROM customer_request_documents
         WHERE request_id = ? ORDER BY created_at ASC`
     ).bind(requestId).all(),
