@@ -90,3 +90,8 @@ footer{padding:18px 4px;color:#8392a0;text-align:center;font-size:10px;letter-sp
   padding:4px 8px 8px 2px;
   scroll-behavior:smooth;
 }
+
+.admin-create-form{max-width:440px;margin-top:22px;padding:18px;border:1px solid #e3e9ef;border-radius:9px;background:#fbfcfd}
+.admin-create-form h3{margin:0 0 4px;font-size:16px}
+.admin-form select,.admin-inline-select{min-height:42px;padding:9px 11px;border:1px solid #cbd6e0;border-radius:7px;background:#fff;color:#14283a;font:inherit}
+.admin-inline-select{min-height:34px;padding:5px 8px;font-size:12px;max-width:160px}
