@@ -64,6 +64,37 @@
           </form>
         </section>
 
+
+
+        <section class="registry">
+          <div class="registry-heading">
+            <div><p class="eyebrow">WORK ALLOCATION</p><h2>Assign a request to an expert</h2></div>
+            <button type="button" class="secondary-button" id="refreshAssignments">Refresh</button>
+          </div>
+          <form id="assignRequestForm" class="admin-form" style="width:100%;max-width:680px;margin:18px 0 28px">
+            <label for="assignmentRequest">Customer request</label>
+            <select id="assignmentRequest" required></select>
+            <label for="assignmentExpert">Active expert</label>
+            <select id="assignmentExpert" required></select>
+            <button type="submit" class="primary-button">Assign request</button>
+            <p id="assignmentMessage" class="message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="registry">
+          <div class="registry-heading">
+            <div><p class="eyebrow">ADMINISTRATION</p><h2>Expert registry</h2></div>
+            <button type="button" class="secondary-button" id="refreshExperts">Refresh</button>
+          </div>
+          <p id="registryMessage" class="message" role="status" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Specialisations</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="expertsTableBody"><tr><td colspan="5">Loading experts…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
         <section class="registry client-requests">
           <div class="registry-heading">
             <div><p class="eyebrow">CUSTOMER SERVICE</p><h2>Client requests</h2></div>
@@ -96,35 +127,6 @@
               </form>
             </div>
           </section>
-        </section>
-
-        <section class="registry">
-          <div class="registry-heading">
-            <div><p class="eyebrow">WORK ALLOCATION</p><h2>Assign a request to an expert</h2></div>
-            <button type="button" class="secondary-button" id="refreshAssignments">Refresh</button>
-          </div>
-          <form id="assignRequestForm" class="admin-form" style="width:100%;max-width:680px;margin:18px 0 28px">
-            <label for="assignmentRequest">Customer request</label>
-            <select id="assignmentRequest" required></select>
-            <label for="assignmentExpert">Active expert</label>
-            <select id="assignmentExpert" required></select>
-            <button type="submit" class="primary-button">Assign request</button>
-            <p id="assignmentMessage" class="message" role="status" aria-live="polite"></p>
-          </form>
-        </section>
-
-        <section class="registry">
-          <div class="registry-heading">
-            <div><p class="eyebrow">ADMINISTRATION</p><h2>Expert registry</h2></div>
-            <button type="button" class="secondary-button" id="refreshExperts">Refresh</button>
-          </div>
-          <p id="registryMessage" class="message" role="status" aria-live="polite"></p>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Name</th><th>Email</th><th>Specialisations</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody id="expertsTableBody"><tr><td colspan="5">Loading experts…</td></tr></tbody>
-            </table>
-          </div>
         </section>
       </section>
     </section>
