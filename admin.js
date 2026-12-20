@@ -53,14 +53,14 @@ async function loadAssignments(){
 async function loadClientRequests(){
  const body=document.getElementById('clientRequestsTableBody');
  if(!body)return;
- body.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=5;cell.textContent='Loading client requests…';loading.append(cell);body.append(loading);
+ body.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=5;cell.textContent='Loading client projects…';loading.append(cell);body.append(loading);
  const message=document.getElementById('clientRequestsMessage');setMessage(message,'');
  document.getElementById('clientRequestDetails').hidden=true;
  try{
   const data=await readJson(await fetch('/api/admin/requests',{credentials:'same-origin',cache:'no-store'}));
   body.replaceChildren();
   const requests=Array.isArray(data.requests)?data.requests:[];
-  if(!requests.length){const row=document.createElement('tr');const empty=document.createElement('td');empty.colSpan=5;empty.textContent='No client requests have been received yet.';row.append(empty);body.append(row);return}
+  if(!requests.length){const row=document.createElement('tr');const empty=document.createElement('td');empty.colSpan=5;empty.textContent='No client projects have been received yet.';row.append(empty);body.append(row);return}
   for(const item of requests){
    const row=document.createElement('tr');
    const title=document.createElement('td');const open=document.createElement('button');open.type='button';open.className='request-open-button';open.textContent=((/^YB-\d{4}-\d{4,}$/.test(item.project_number||''))?item.project_number+' · ':'')+(item.title||'Untitled project');open.addEventListener('click',()=>showClientRequest(item.id));title.append(open);
@@ -75,7 +75,7 @@ async function loadClientRequests(){
 async function showClientRequest(requestId){
  const panel=document.getElementById('clientRequestDetails');
  const message=document.getElementById('clientRequestsMessage');
- panel.hidden=false;setMessage(message,'Loading request…');
+ panel.hidden=false;setMessage(message,'Loading project…');
  try{
   const data=await readJson(await fetch('/api/admin/requests/'+encodeURIComponent(requestId),{credentials:'same-origin',cache:'no-store'}));
   const item=data.request;
