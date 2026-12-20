@@ -1,6 +1,5 @@
-import { audit, currentAdmin, json, sameOrigin } from "../_auth.js";
+import { audit, canAccess, currentAdmin, json, sameOrigin } from "../_auth.js";
 
-const canManageAdmins = (admin) => admin?.role === "super_admin";
 const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
 const roles = new Set(["admin", "support", "content_manager"]);
 
@@ -8,7 +7,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Administrator registry is unavailable" }, 503);
   const admin = await currentAdmin(request, env);
   if (!admin) return json({ ok: false, authenticated: false }, 401);
-  if (!canManageAdmins(admin)) return json({ ok: false, error: "Only a super administrator can manage administrators" }, 403);
+  if (!canAccess(admin, "admin_manage")) return json({ ok: false, error: "Only a super administrator can manage administrators" }, 403);
 
   const result = await env.DB.prepare(
     `SELECT email, role, status, invited_at, activated_at, created_by
@@ -25,7 +24,7 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Administrator registry is unavailable" }, 503);
   const admin = await currentAdmin(request, env);
   if (!admin) return json({ ok: false, authenticated: false }, 401);
-  if (!canManageAdmins(admin)) return json({ ok: false, error: "Only a super administrator can manage administrators" }, 403);
+  if (!canAccess(admin, "admin_manage")) return json({ ok: false, error: "Only a super administrator can manage administrators" }, 403);
 
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid request" }, 400); }
