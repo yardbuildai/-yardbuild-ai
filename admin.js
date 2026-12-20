@@ -63,7 +63,7 @@ async function loadClientRequests(){
   if(!requests.length){const row=document.createElement('tr');const empty=document.createElement('td');empty.colSpan=5;empty.textContent='No client requests have been received yet.';row.append(empty);body.append(row);return}
   for(const item of requests){
    const row=document.createElement('tr');
-   const title=document.createElement('td');const open=document.createElement('button');open.type='button';open.className='request-open-button';open.textContent=(item.project_number?item.project_number+' · ':'')+(item.title||'Untitled request');open.addEventListener('click',()=>showClientRequest(item.id));title.append(open);
+   const title=document.createElement('td');const open=document.createElement('button');open.type='button';open.className='request-open-button';open.textContent=((/^YB-\\d{4}-\\d{4,}$/.test(item.project_number||''))?item.project_number+' · ':'')+(item.title||'Untitled project');open.addEventListener('click',()=>showClientRequest(item.id));title.append(open);
    const client=document.createElement('td');client.textContent=item.customer_email||'—';
    const status=document.createElement('td');const pill=document.createElement('span');pill.className='status-pill '+String(item.status||'').toLowerCase();pill.textContent=item.status||'Unknown';status.append(pill);
    const expert=document.createElement('td');expert.textContent=item.expert_name||'Not assigned';
@@ -79,7 +79,7 @@ async function showClientRequest(requestId){
  try{
   const data=await readJson(await fetch('/api/admin/requests/'+encodeURIComponent(requestId),{credentials:'same-origin',cache:'no-store'}));
   const item=data.request;
-  document.getElementById('clientRequestTitle').textContent=(item.project_number?item.project_number+' · ':'')+(item.title||'Client request');
+  document.getElementById('clientRequestTitle').textContent=((/^YB-\\d{4}-\\d{4,}$/.test(item.project_number||''))?item.project_number+' · ':'')+(item.title||'Client project');
   document.getElementById('clientRequestMeta').textContent=(item.customer_email||'')+' · Created '+(item.created_at||'');
   document.getElementById('clientRequestStatus').textContent=item.status||'Unknown';
   document.getElementById('clientRequestStatus').className='status-pill '+String(item.status||'').toLowerCase();
