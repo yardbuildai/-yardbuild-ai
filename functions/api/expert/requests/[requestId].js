@@ -33,10 +33,12 @@ export async function onRequestGet({ request, env, params }) {
 
   const [messages, documents] = await Promise.all([
     env.DB.prepare(
-      `SELECT sender_type, message, created_at
-         FROM customer_request_messages
-        WHERE request_id = ?
-        ORDER BY created_at ASC
+      `SELECT m.sender_type, m.sender_id, m.message, m.created_at,
+              e.full_name AS sender_name
+         FROM customer_request_messages m
+         LEFT JOIN experts e ON e.id = m.sender_id AND m.sender_type = 'expert'
+        WHERE m.request_id = ?
+        ORDER BY m.created_at ASC
         LIMIT 300`
     ).bind(requestId).all(),
     env.DB.prepare(
