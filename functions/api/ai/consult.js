@@ -23,6 +23,23 @@ Do not provide dangerous DIY instructions. For structural, electrical, gas, fire
 Do not invent prices, legal requirements, certifications, or site conditions. Explain that any assessment from photos is preliminary and not a professional inspection.
 At this stage you are consulting only: do not create a project, promise an expert assignment, issue a binding estimate, or claim that a human has reviewed the request. If the visitor is ready, explain that they can create a project and continue the conversation in their account.`;
 
+
+export async function onRequestGet({ request, env }) {
+  if (!env.DB || !env.AUTH_SECRET) return json({ ok: false, error: "Consultation storage is unavailable." }, 503);
+  const id = String(new URL(request.url).searchParams.get("id") || "");
+  if (!validId(id)) return json({ ok: false, error: "Consultation not found." }, 404);
+  const ipHash = await hashIp(request.headers.get("CF-Connecting-IP") || "unknown", env.AUTH_SECRET);
+  const conversation = await env.DB.prepare(
+    "SELECT id, language, status, created_at, updated_at FROM guest_ai_conversations WHERE id = ? AND ip_hash = ? AND status = 'open'"
+  ).bind(id, ipHash).first();
+  if (!conversation) return json({ ok: false, error: "Consultation not found or no longer available." }, 404);
+  const [messages, documents] = await Promise.all([
+    env.DB.prepare("SELECT role, message, created_at FROM guest_ai_messages WHERE conversation_id = ? ORDER BY created_at ASC LIMIT 100").bind(id).all(),
+    env.DB.prepare("SELECT id, file_name, mime_type, file_size, created_at FROM guest_ai_documents WHERE conversation_id = ? ORDER BY created_at ASC").bind(id).all()
+  ]);
+  return json({ ok: true, conversation, messages: messages.results || [], documents: documents.results || [] });
+}
+
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: "Invalid request origin" }, 403);
   if (!env.DB || !env.AI) return json({ ok: false, error: !env.AI ? "The AI service is not connected yet. Please try again later." : "The consultation service is temporarily unavailable." }, 503);
