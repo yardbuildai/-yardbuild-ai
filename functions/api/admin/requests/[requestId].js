@@ -25,9 +25,11 @@ export async function onRequestGet({ request, env, params }) {
 
   const [messages, documents, assignment] = await Promise.all([
     env.DB.prepare(
-      `SELECT id, sender_type, sender_id, message, created_at
-         FROM customer_request_messages
-        WHERE request_id = ? ORDER BY created_at ASC LIMIT 500`
+      `SELECT m.id, m.sender_type, m.sender_id, m.message, m.created_at,
+              e.full_name AS sender_name
+         FROM customer_request_messages m
+         LEFT JOIN experts e ON e.id = m.sender_id AND m.sender_type = 'expert'
+        WHERE m.request_id = ? ORDER BY m.created_at ASC LIMIT 500`
     ).bind(requestId).all(),
     env.DB.prepare(
       `SELECT id, file_name, mime_type, file_size, uploaded_by_type, uploaded_by_id, encryption_status, created_at
@@ -73,7 +75,7 @@ export async function onRequestPost({ request, env, params }) {
   const messageId = crypto.randomUUID();
   await env.DB.batch([
     env.DB.prepare(
-      "INSERT INTO customer_request_messages (id, request_id, sender_type, sender_id, message) VALUES (?, ?, 'team', ?, ?)"
+      "INSERT INTO customer_request_messages (id, request_id, sender_type, sender_id, message) VALUES (?, ?, 'admin', ?, ?)"
     ).bind(messageId, requestId, admin.email, message),
     env.DB.prepare(
       "UPDATE customer_requests SET updated_at = datetime('now'), status = CASE WHEN status = 'open' THEN 'in_progress' ELSE status END WHERE id = ?"
