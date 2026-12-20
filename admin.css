@@ -78,3 +78,15 @@ footer{padding:18px 4px;color:#8392a0;text-align:center;font-size:10px;letter-sp
 .conversation-message.from-admin,.conversation-message.from-system{margin-left:0;background:#edf2f7;border-color:#d7e0e9}
 .conversation-message.from-expert strong{color:#17639a}
 .conversation-message.from-admin strong{color:#173b59}
+
+/* Keep the newest project messages in view; scroll upward to read older history. */
+.message-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  max-height:320px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:4px 8px 8px 2px;
+  scroll-behavior:smooth;
+}
