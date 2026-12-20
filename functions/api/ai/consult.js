@@ -60,6 +60,7 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: "Conversation history is invalid or too long. Start a new consultation." }, 400);
   }
   const files = form.getAll("images").filter((f) => f && typeof f.arrayBuffer === "function" && f.size > 0);
+  if (files.length && !env.DOCS) return json({ ok: false, error: "Secure photo storage is not configured." }, 503);
   if (files.length > MAX_IMAGES) return json({ ok: false, error: "You can attach up to 4 photos at a time." }, 413);
   if (files.some((f) => f.size > MAX_IMAGE_SIZE) || files.reduce((n, f) => n + f.size, 0) > MAX_TOTAL_SIZE) return json({ ok: false, error: "Each photo must be 5 MB or smaller (16 MB total)." }, 413);
   const ipHash = await hashIp(request.headers.get("CF-Connecting-IP") || "unknown", env.AUTH_SECRET);
