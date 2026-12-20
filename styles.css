@@ -268,3 +268,14 @@
  .guest-ai-photo-gallery{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
  .guest-ai-photo-card img{height:105px}
 }
+
+
+/* Immediate compact photo preview inside the guest AI chat panel. */
+.guest-ai-selected-preview{padding:9px 10px;border:1px solid #e1e8ee;border-radius:9px;background:#f8fafc;min-width:0}
+.guest-ai-selected-heading{margin-bottom:7px;color:#52677b;font-size:10px;font-weight:700;letter-spacing:.03em}
+.guest-ai-selected-strip{display:flex;gap:8px;overflow-x:auto;padding:1px 1px 5px}
+.guest-ai-selected-card{flex:0 0 76px;width:76px;min-width:0;margin:0;overflow:hidden;border:1px solid #dfe6ed;border-radius:7px;background:#fff}
+.guest-ai-selected-card img{display:block;width:76px;height:68px;object-fit:cover;background:#eef2f5}
+.guest-ai-selected-card figcaption{padding:4px 5px;color:#647789;font-size:9px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guest-ai-selected-note{margin:6px 0 0;color:#7a6870;font-size:10px;line-height:1.4}
+@media(max-width:520px){.guest-ai-selected-card{flex-basis:68px;width:68px}.guest-ai-selected-card img{width:68px;height:62px}}
