@@ -62,3 +62,13 @@ footer{padding:18px 4px;color:#8392a0;text-align:center;font-size:10px;letter-sp
 .request-open-button{padding:0;border:0;background:transparent;color:#174e77;text-align:left;font:700 13px inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .request-open-button:hover{color:#e56b12}
 @media(max-width:600px){.request-details{padding:16px}.request-detail-heading{flex-direction:column}.conversation-message{max-width:100%}}
+
+/* Client-uploaded photos are previewed immediately in the request details. */
+.photo-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:4px 0 16px}
+.photo-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #dfe6ed;border-radius:9px;background:#fff;color:#245b83;text-decoration:none}
+.request-photo{display:block;width:100%;height:180px;object-fit:cover;background:#eef2f5}
+.photo-caption{padding:8px 10px;font-size:11px;line-height:1.4;overflow-wrap:anywhere;color:#53697b}
+.photo-error{min-height:84px;justify-content:center;align-items:center;padding:12px;text-align:center;font-size:12px}
+.photo-error .photo-caption{display:none}
+.request-documents{margin-top:16px}
+@media(max-width:600px){.photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.request-photo{height:130px}}
