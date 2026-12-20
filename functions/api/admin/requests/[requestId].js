@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env, params }) {
   if (!env.DB) return json({ ok: false, error: "Client request service is unavailable" }, 503);
   const admin = await currentAdmin(request, env);
   if (!admin) return json({ ok: false, authenticated: false }, 401);
-  if (!canManage(admin)) return json({ ok: false, error: "Insufficient permissions" }, 403);
+  if (!canAccess(admin, "projects_reply")) return json({ ok: false, error: "Insufficient permissions" }, 403);
 
   const requestId = String(params.requestId || "");
   if (!validId(requestId)) return json({ ok: false, error: "Request not found" }, 404);
