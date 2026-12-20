@@ -171,12 +171,7 @@ document.getElementById('refreshExpertRequests').addEventListener('click',loadEx
 const showRequestsMessage=(message,isError=false)=>{requestsMessage.textContent=message;requestsMessage.classList.toggle('error',isError)};
 const statusKey=(status)=>status==='in_progress'?'statusInProgress':status==='waiting_customer'?'statusWaiting':status==='closed'?'statusClosed':'statusOpen';
 function displayProjectNumber(item){
- const stored=String(item?.project_number||'').trim();
- if(stored)return stored;
- const id=String(item?.id||'').replace(/[^a-f0-9]/gi,'').slice(0,8).toUpperCase();
- const match=String(item?.created_at||'').match(/^(\d{4})/);
- const year=match?match[1]:new Date().getUTCFullYear();
- return id?'YB-'+year+'-L-'+id:'';
+ return String(item?.project_number||'').trim();
 }
 const formatRequestDate=(value)=>{if(!value)return '';const date=new Date(value.replace(' ','T')+'Z');return Number.isNaN(date.getTime())?value:date.toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'})};
 function makeRequestCard(item){
