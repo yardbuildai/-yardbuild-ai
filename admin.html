@@ -64,6 +64,39 @@
           </form>
         </section>
 
+        <section class="registry client-requests">
+          <div class="registry-heading">
+            <div><p class="eyebrow">CUSTOMER SERVICE</p><h2>Client requests</h2></div>
+            <button type="button" class="secondary-button" id="refreshClientRequests">Refresh</button>
+          </div>
+          <p id="clientRequestsMessage" class="message" role="status" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Request</th><th>Client</th><th>Status</th><th>Assigned expert</th><th>Updated</th></tr></thead>
+              <tbody id="clientRequestsTableBody"><tr><td colspan="5">Loading client requests…</td></tr></tbody>
+            </table>
+          </div>
+          <section id="clientRequestDetails" class="request-details" hidden aria-live="polite">
+            <div class="request-detail-heading">
+              <div><p class="eyebrow">REQUEST DETAILS</p><h3 id="clientRequestTitle"></h3><p id="clientRequestMeta" class="request-meta"></p></div>
+              <span id="clientRequestStatus" class="status-pill"></span>
+            </div>
+            <p id="clientRequestDescription" class="request-description"></p>
+            <div class="request-assignment" id="clientRequestAssignment"></div>
+            <div class="request-documents"><h3>Photos and documents</h3><div id="clientRequestDocuments">No attachments.</div></div>
+            <div class="request-messages">
+              <h3>Conversation</h3>
+              <div id="clientRequestMessages" class="message-list"></div>
+              <form id="clientRequestReplyForm" class="admin-form reply-form">
+                <label for="clientRequestReply">Reply to client</label>
+                <textarea id="clientRequestReply" rows="4" maxlength="5000" required></textarea>
+                <button type="submit" class="primary-button">Send reply</button>
+                <p id="clientRequestReplyMessage" class="message" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </section>
+        </section>
+
         <section class="registry">
           <div class="registry-heading">
             <div><p class="eyebrow">WORK ALLOCATION</p><h2>Assign a request to an expert</h2></div>
