@@ -119,6 +119,7 @@ async function showClientRequest(requestId){
    const time=document.createElement('time');time.textContent=entry.created_at||'';
    bubble.append(label,body,time);messages.append(bubble);
   }
+  requestAnimationFrame(()=>{messages.scrollTop=messages.scrollHeight;});
   document.getElementById('clientRequestReplyForm').dataset.requestId=requestId;
   document.getElementById('clientRequestReply').value='';
   setMessage(document.getElementById('clientRequestReplyMessage'),'');
