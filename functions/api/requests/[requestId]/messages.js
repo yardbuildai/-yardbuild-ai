@@ -16,10 +16,13 @@ export async function onRequestGet({ request, env, params }) {
   if (!owned) return json({ ok: false, error: "Request not found" }, 404);
 
   const result = await env.DB.prepare(
-    `SELECT m.id, m.sender_type, m.sender_id, m.message, m.created_at,
-            e.full_name AS sender_name
-       FROM customer_request_messages m
-       LEFT JOIN experts e ON e.id = m.sender_id AND m.sender_type = 'expert'
+    `SELECT m.id,
+              CASE WHEN m.sender_type = 'team' AND m.sender_id LIKE 'expert:%' THEN 'expert'
+                   WHEN m.sender_type = 'team' THEN 'admin' ELSE m.sender_type END AS sender_type,
+              m.sender_id, m.message, m.created_at, e.full_name AS sender_name
+         FROM customer_request_messages m
+         LEFT JOIN experts e ON e.id = substr(m.sender_id, 8)
+              AND m.sender_type = 'team' AND m.sender_id LIKE 'expert:%'
       WHERE m.request_id = ?
       ORDER BY m.created_at ASC
       LIMIT 500`
