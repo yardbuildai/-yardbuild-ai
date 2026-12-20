@@ -1,4 +1,4 @@
-import { audit, currentAdmin, json, sameOrigin } from "../_auth.js";
+import { audit, canAccess, currentAdmin, json, sameOrigin } from "../_auth.js";
 
 const roles = new Set(["admin", "support", "content_manager"]);
 
@@ -7,7 +7,7 @@ export async function onRequestPatch({ request, env, params }) {
   if (!env.DB) return json({ ok: false, error: "Administrator registry is unavailable" }, 503);
   const actor = await currentAdmin(request, env);
   if (!actor) return json({ ok: false, authenticated: false }, 401);
-  if (actor.role !== "super_admin") return json({ ok: false, error: "Only a super administrator can manage administrators" }, 403);
+  if (!canAccess(actor, "admin_manage")) return json({ ok: false, error: "Only a super administrator can manage administrators" }, 403);
 
   const email = decodeURIComponent(String(params?.email || "")).trim().toLowerCase();
   if (!email || email === actor.email.toLowerCase()) {
