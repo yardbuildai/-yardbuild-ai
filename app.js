@@ -497,6 +497,11 @@ const guestAiStatus=document.getElementById('guestAiStatus');
 const guestAiPhotoInput=document.getElementById('propertyPhotos');
 const guestAiHistory=[];
 let guestAiFiles=[];
+let guestAiConversationId=sessionStorage.getItem('yb_guest_ai_conversation_id')||'';
+if(!/^[0-9a-f-]{36}$/i.test(guestAiConversationId)){
+ guestAiConversationId=crypto.randomUUID();
+ sessionStorage.setItem('yb_guest_ai_conversation_id',guestAiConversationId);
+}
 const guestAiText={
  en:{guest:"You can talk to the AI consultant and share photos without creating a project or registering.",title:"YARD BUILD AI Consultant",guestBadge:"Guest consultation · No registration",welcome:"Hello! Tell me what you would like to repair or improve. You can also attach photos of the property.",placeholder:"Describe the property and what you would like help with...",addPhotos:"Add property photos",send:"Ask AI consultant",privacy:"This is a preliminary AI consultation, not a technical inspection. Your guest chat and photos are not saved as a project.",you:"You",assistant:"YARD BUILD AI",working:"The AI consultant is reviewing your message...",empty:"Please write a message or attach a photo."},
  ru:{guest:"Вы можете пообщаться с AI-консультантом и отправить фотографии без регистрации и создания проекта.",title:"AI-консультант YARD BUILD AI",guestBadge:"Гостевая консультация · Без регистрации",welcome:"Здравствуйте! Расскажите, что вы хотите отремонтировать или улучшить. Можно также прикрепить фотографии объекта.",placeholder:"Опишите объект и расскажите, с чем нужна помощь...",addPhotos:"Добавить фотографии объекта",send:"Спросить AI-консультанта",privacy:"Это предварительная консультация ИИ, а не техническое обследование. Гостевая переписка и фотографии не сохраняются как проект.",you:"Вы",assistant:"YARD BUILD AI",working:"AI-консультант анализирует сообщение...",empty:"Напишите сообщение или прикрепите фотографию."},
@@ -548,6 +553,23 @@ document.getElementById('guestAiCreateProject').addEventListener('click',()=>{
  }
 });
 
+async function restoreGuestAiConversation(){
+ try{
+  const response=await fetch('/api/ai/consult?id='+encodeURIComponent(guestAiConversationId),{credentials:'same-origin',cache:'no-store'});
+  if(!response.ok)return;
+  const data=await response.json();
+  if(!data.ok)return;
+  guestAiHistory.splice(0,guestAiHistory.length,...(data.messages||[]).map(item=>({role:item.role,content:item.message})));
+  guestAiHistory.splice(0,Math.max(0,guestAiHistory.length-8));
+  guestAiMessages.replaceChildren();
+  (data.messages||[]).forEach(item=>addGuestAiBubble(item.role,item.message));
+  if((data.messages||[]).length)document.getElementById('guestAiCreateProject').hidden=false;
+  const photoCount=(data.documents||[]).length;
+  if(photoCount){const count=document.getElementById('guestAiPhotoCount');if(count)count.textContent=photoCount+' previously saved photo(s)';}
+ }catch(error){console.warn('Could not restore guest AI consultation',error)}
+}
+restoreGuestAiConversation();
+
 function addGuestAiBubble(role,text){
  const bubble=document.createElement('div');bubble.className='guest-ai-bubble '+role;
  const label=document.createElement('strong');label.textContent=role==='user'?guestAiLanguage().you:guestAiLanguage().assistant;
@@ -560,7 +582,7 @@ guestAiForm.addEventListener('submit',async event=>{
  const files=[...guestAiPhotoInput.files].filter(file=>file.type.startsWith('image/'));
  guestAiFiles=files.slice(0,4);
  if(!message&&!files.length){guestAiStatus.textContent=guestAiLanguage().empty;return}
- const form=new FormData();form.append('message',message||'Please review the attached property photos and tell me what you can observe.');form.append('history',JSON.stringify(guestAiHistory.slice(-8)));
+ const form=new FormData();form.append('message',message||'Please review the attached property photos and tell me what you can observe.');form.append('history',JSON.stringify(guestAiHistory.slice(-8)));form.append('conversation_id',guestAiConversationId);form.append('language',document.getElementById('language')?.value||'en');
  files.slice(0,4).forEach(file=>form.append('images',file,file.name));
  addGuestAiBubble('user',message||'Please review the attached property photos.');
  guestAiInput.value='';guestAiStatus.textContent=guestAiLanguage().working;
