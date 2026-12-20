@@ -1,4 +1,5 @@
 import { currentCustomer, json } from "../../auth/_auth.js";
+import { ensureProjectNumbers } from "../../_project-numbers.js";
 
 async function currentActiveExpert(request, env) {
   const customer = await currentCustomer(request, env);
@@ -17,6 +18,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Expert workspace is temporarily unavailable" }, 503);
   const access = await currentActiveExpert(request, env);
   if (access.error) return access.error;
+  await ensureProjectNumbers(env.DB);
 
   const result = await env.DB.prepare(
     `SELECT r.id, r.project_number, r.title, r.description, r.status, r.created_at, r.updated_at,
