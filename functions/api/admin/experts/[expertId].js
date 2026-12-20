@@ -3,6 +3,7 @@ import { audit, canAccess, currentAdmin, json, sameOrigin } from "../_auth.js";
 const validId = (value) => /^[0-9a-f-]{36}$/i.test(value || "");
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const statuses = new Set(["draft", "invited", "active", "suspended", "archived"]);
+const availabilityStatuses = new Set(["available", "limited", "unavailable", "unknown"]);
 
 function parseSpecializations(value) {
   if (!Array.isArray(value)) return null;
@@ -26,7 +27,7 @@ export async function onRequestPatch({ request, env, params }) {
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid request" }, 400); }
 
-  const allowed = ["full_name", "email", "phone", "specializations", "qualification", "experience_years", "status", "internal_notes"];
+  const allowed = ["full_name", "email", "phone", "specializations", "qualification", "experience_years", "languages", "service_areas", "availability_status", "workload_capacity", "status", "internal_notes"];
   if (!Object.keys(body).some((key) => allowed.includes(key))) return json({ ok: false, error: "No editable fields supplied" }, 400);
 
   const sets = [];
@@ -52,6 +53,26 @@ export async function onRequestPatch({ request, env, params }) {
     const value = parseSpecializations(body.specializations);
     if (!value) return json({ ok: false, error: "Invalid specializations" }, 400);
     add("specializations_json", JSON.stringify(value));
+  }
+  if ("languages" in body) {
+    const value = parseSpecializations(body.languages);
+    if (!value) return json({ ok: false, error: "Invalid languages" }, 400);
+    add("languages_json", JSON.stringify(value));
+  }
+  if ("service_areas" in body) {
+    const value = parseSpecializations(body.service_areas);
+    if (!value) return json({ ok: false, error: "Invalid service areas" }, 400);
+    add("service_areas_json", JSON.stringify(value));
+  }
+  if ("availability_status" in body) {
+    const value = String(body.availability_status || "");
+    if (!availabilityStatuses.has(value)) return json({ ok: false, error: "Invalid availability status" }, 400);
+    add("availability_status", value);
+  }
+  if ("workload_capacity" in body) {
+    const value = body.workload_capacity === "" || body.workload_capacity == null ? null : Number(body.workload_capacity);
+    if (value !== null && (!Number.isInteger(value) || value < 0 || value > 100)) return json({ ok: false, error: "Workload capacity must be between 0 and 100" }, 400);
+    add("workload_capacity", value);
   }
   if ("qualification" in body) {
     const value = String(body.qualification || "").trim();
