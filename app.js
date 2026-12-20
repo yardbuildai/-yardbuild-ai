@@ -590,7 +590,7 @@ function addGuestAiBubble(role,text){
  return bubble;
 }
 function addGuestAiPhotoGallery(documents, target=guestAiMessages){
- const photos=(documents||[]).filter(photo=>photo&&(photo.url||photo.previewUrl)&&/^image\\/(jpeg|png|webp)$/.test(photo.mime_type||photo.type||''));
+ const photos=(documents||[]).filter(photo=>photo&&(photo.url||photo.previewUrl)&&/^image\/(jpeg|png|webp)$/.test(photo.mime_type||photo.type||''));
  if(!photos.length)return null;
  const gallery=document.createElement('div');gallery.className='guest-ai-photo-gallery';gallery.setAttribute('aria-label','Attached property photos');
  photos.forEach(photo=>{
