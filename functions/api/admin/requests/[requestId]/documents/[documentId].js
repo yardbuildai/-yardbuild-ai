@@ -31,7 +31,7 @@ export async function onRequestGet({ request, env, params }) {
       headers: {
         "Content-Type": document.mime_type,
         "Content-Length": String(plain.byteLength),
-        "Content-Disposition": "attachment; filename*=UTF-8''" + encodedName,
+        "Content-Disposition": (document.mime_type.startsWith("image/") ? "inline" : "attachment") + "; filename*=UTF-8''" + encodedName,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff"
       }
