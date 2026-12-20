@@ -170,6 +170,14 @@ document.getElementById('refreshExpertRequests').addEventListener('click',loadEx
 
 const showRequestsMessage=(message,isError=false)=>{requestsMessage.textContent=message;requestsMessage.classList.toggle('error',isError)};
 const statusKey=(status)=>status==='in_progress'?'statusInProgress':status==='waiting_customer'?'statusWaiting':status==='closed'?'statusClosed':'statusOpen';
+function displayProjectNumber(item){
+ const stored=String(item?.project_number||'').trim();
+ if(stored)return stored;
+ const id=String(item?.id||'').replace(/[^a-f0-9]/gi,'').slice(0,8).toUpperCase();
+ const date=new Date(String(item?.created_at||'').replace(' ','T')+'Z');
+ const year=Number.isNaN(date.getTime())?new Date().getUTCFullYear():date.getUTCFullYear();
+ return id?'YB-'+year+'-L-'+id:'';
+}
 const formatRequestDate=(value)=>{if(!value)return '';const date=new Date(value.replace(' ','T')+'Z');return Number.isNaN(date.getTime())?value:date.toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'})};
 function makeRequestCard(item){
  const button=document.createElement('button');button.type='button';button.className='request-card'+(item.id===activeRequestId?' active':'');
