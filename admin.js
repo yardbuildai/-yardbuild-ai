@@ -53,6 +53,12 @@ async function loadAssignments(){
 function displayProjectNumber(item){
  return String(item?.project_number||'').trim();
 }
+function projectUploaderLabel(doc){
+ const value=String(doc.uploaded_by_id||'');
+ if(value.startsWith('admin:'))return 'Uploaded by admin';
+ if(value.startsWith('expert:'))return 'Uploaded by expert';
+ return 'Uploaded by client';
+}
 async function loadClientRequests(){
  const body=document.getElementById('clientRequestsTableBody');
  if(!body)return;
@@ -98,10 +104,10 @@ async function showClientRequest(requestId){
     const card=document.createElement('a');card.className='photo-card';card.href=url;card.target='_blank';card.rel='noopener';card.title='Open full-size image: '+doc.file_name;
     const image=document.createElement('img');image.className='request-photo';image.src=url;image.alt=doc.file_name||'Client uploaded photo';image.loading='eager';image.decoding='async';
     image.addEventListener('error',()=>{card.classList.add('photo-error');image.remove();const fallback=document.createElement('span');fallback.textContent='Preview unavailable — open photo';card.append(fallback)});
-    const caption=document.createElement('span');caption.className='photo-caption';caption.textContent=doc.file_name||'Photo';
+    const caption=document.createElement('span');caption.className='photo-caption';caption.textContent=(doc.file_name||'Photo')+' · '+projectUploaderLabel(doc);
     card.append(image,caption);gallery.append(card);
    }else{
-    const link=document.createElement('a');link.className='document-link';link.href=url;link.textContent=doc.file_name+' · '+Math.ceil((doc.file_size||0)/1024)+' KB';link.target='_blank';link.rel='noopener';docs.append(link);
+    const link=document.createElement('a');link.className='document-link';link.href=url;link.textContent=doc.file_name+' · '+Math.ceil((doc.file_size||0)/1024)+' KB · '+projectUploaderLabel(doc);link.target='_blank';link.rel='noopener';docs.append(link);
    }
   }
   if(gallery.childElementCount)docs.prepend(gallery);
@@ -227,6 +233,27 @@ document.getElementById('clientRequestReplyForm').addEventListener('submit',asyn
  if(!requestId)return;button.disabled=true;setMessage(message,'');
  try{await readJson(await fetch('/api/admin/requests/'+encodeURIComponent(requestId),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({message:field.value.trim()})}));field.value='';setMessage(message,'Reply sent to the client.');await showClientRequest(requestId);await loadClientRequests();}
  catch(error){setMessage(message,error.message,true)}finally{button.disabled=false}
+});
+
+
+document.getElementById('adminProjectUploadForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const requestId=form.dataset.requestId;
+ const input=document.getElementById('adminProjectFile');
+ const file=input.files&&input.files[0];
+ const button=form.querySelector('button[type="submit"]');
+ const message=document.getElementById('adminProjectUploadMessage');
+ if(!requestId||!file)return;
+ if(file.size>10*1024*1024){setMessage(message,'File exceeds the 10 MB limit.',true);return}
+ const body=new FormData();body.append('file',file,file.name);
+ button.disabled=true;setMessage(message,'Uploading and encrypting file…');
+ try{
+  await readJson(await fetch('/api/admin/requests/'+encodeURIComponent(requestId)+'/documents',{method:'POST',credentials:'same-origin',body}));
+  input.value='';setMessage(message,'File uploaded to the project.');
+  await showClientRequest(requestId);await loadClientRequests();
+ }catch(error){setMessage(message,error.message,true)}
+ finally{button.disabled=false}
 });
 
 document.getElementById('signOutButton').addEventListener('click',async()=>{
