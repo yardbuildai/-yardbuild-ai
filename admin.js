@@ -17,6 +17,7 @@ function showWorkspace(admin){
  setMessage(adminMessage,'');
  loadExperts();
  loadAssignments();
+ loadClientRequests();
 }
 function showLogin(){
  // All sign-ins begin at the site's single Personal Cabinet entry point.
@@ -205,7 +206,14 @@ document.getElementById('assignRequestForm').addEventListener('submit',async eve
  }catch(error){setMessage(message,error.message,true)}
  finally{button.disabled=false}
 });
-document.getElementById('refreshAssignments').addEventListener('click',loadAssignments);\ndocument.getElementById('refreshClientRequests').addEventListener('click',loadClientRequests);\ndocument.getElementById('clientRequestReplyForm').addEventListener('submit',async event=>{\n event.preventDefault();const form=event.currentTarget;const requestId=form.dataset.requestId;const field=document.getElementById('clientRequestReply');const button=form.querySelector('button[type=\"submit\"]');const message=document.getElementById('clientRequestReplyMessage');\n if(!requestId)return;button.disabled=true;setMessage(message,'');\n try{await readJson(await fetch('/api/admin/requests/'+encodeURIComponent(requestId),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({message:field.value.trim()})}));field.value='';setMessage(message,'Reply sent to the client.');await showClientRequest(requestId);await loadClientRequests();}\n catch(error){setMessage(message,error.message,true)}finally{button.disabled=false}\n});
+document.getElementById('refreshAssignments').addEventListener('click',loadAssignments);
+document.getElementById('refreshClientRequests').addEventListener('click',loadClientRequests);
+document.getElementById('clientRequestReplyForm').addEventListener('submit',async event=>{
+ event.preventDefault();const form=event.currentTarget;const requestId=form.dataset.requestId;const field=document.getElementById('clientRequestReply');const button=form.querySelector('button[type=\"submit\"]');const message=document.getElementById('clientRequestReplyMessage');
+ if(!requestId)return;button.disabled=true;setMessage(message,'');
+ try{await readJson(await fetch('/api/admin/requests/'+encodeURIComponent(requestId),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({message:field.value.trim()})}));field.value='';setMessage(message,'Reply sent to the client.');await showClientRequest(requestId);await loadClientRequests();}
+ catch(error){setMessage(message,error.message,true)}finally{button.disabled=false}
+});
 
 document.getElementById('signOutButton').addEventListener('click',async()=>{
  const button=document.getElementById('signOutButton');button.disabled=true;
