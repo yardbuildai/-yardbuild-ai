@@ -193,6 +193,7 @@ async function openExpertRequest(id){
    const time=document.createElement('time');time.textContent=formatRequestDate(item.created_at);
    bubble.append(sender,body,time);messages.append(bubble);
   });
+  scrollConversationToLatest(messages);
   const projectClosed=data.request.status==='closed';
   document.getElementById('expertProjectUploadForm').hidden=projectClosed;
   document.getElementById('expertMessageForm').hidden=projectClosed;
@@ -257,6 +258,10 @@ const conversationRoleLabels={
  de:{customer:'Kunde',expert:'Experte',admin:'Administrator',team:'Administrator',system:'YARD BUILD AI'},
  ro:{customer:'Client',expert:'Expert',admin:'Administrator',team:'Administrator',system:'YARD BUILD AI'}
 };
+function scrollConversationToLatest(container){
+ if(!container)return;
+ requestAnimationFrame(()=>{container.scrollTop=container.scrollHeight;});
+}
 function messageBubbleClass(type){return type==='customer'?'from-customer':type==='expert'?'from-expert':type==='admin'||type==='team'?'from-admin':'from-system'}
 function messageSenderLabel(item){
  const lang=(document.documentElement.lang||'en').toLowerCase();
@@ -329,6 +334,7 @@ async function openCustomerRequest(id){
    const time=document.createElement('time');time.textContent=formatRequestDate(item.created_at);
    bubble.append(sender,body,time);requestMessages.append(bubble);
   });
+  scrollConversationToLatest(requestMessages);
   const closed=data.request.status==='closed';
   document.getElementById('newMessageForm').hidden=closed;
   document.getElementById('uploadDocumentForm').hidden=closed;
