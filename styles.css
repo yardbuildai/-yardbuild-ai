@@ -195,3 +195,11 @@
 .project-detail-placeholder{padding:24px 12px}
 #detailTitle,#expertDetailTitle{overflow-wrap:anywhere}
 @media(max-width:760px){.request-columns{grid-template-columns:minmax(0,1fr)}.projects-workspace-heading{align-items:flex-start}.projects-heading-actions{width:100%;justify-content:space-between}.request-list-panel,.request-detail-panel{padding:12px}}
+
+/* Project conversation roles: client orange, expert blue, administrator navy-gray. */
+.message-bubble.from-expert{justify-self:start;background:#e8f4ff;border:1px solid #c8e2f7}
+.message-bubble.from-admin,.message-bubble.from-system{justify-self:start;background:#edf2f7;border:1px solid #d7e0e9}
+.message-bubble.from-expert .message-sender{color:#17639a}
+.message-bubble.from-admin .message-sender{color:#173b59}
+.message-bubble.from-system .message-sender{color:#526174}
+.expert-message-form{margin-top:14px}
