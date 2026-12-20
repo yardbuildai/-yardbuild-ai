@@ -243,3 +243,28 @@
 .ai-project-handoff button{min-height:42px}
 .ai-project-handoff-note{margin:0;color:var(--muted);font-size:11px;line-height:1.5;max-width:360px}
 @media(max-width:760px){.ai-project-handoff{align-items:stretch}.ai-project-handoff button{width:100%}.ai-project-handoff-note{max-width:none}}
+
+
+/* Guest AI uploaded photo previews and secure restored attachments */
+.guest-ai-photo-gallery{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(112px,1fr));
+ gap:9px;
+ width:min(92%,520px);
+ margin:0 0 8px auto;
+}
+.guest-ai-photo-card{
+ min-width:0;margin:0;overflow:hidden;
+ border:1px solid #dfe6ed;border-radius:9px;background:#fff;
+}
+.guest-ai-photo-card img{
+ display:block;width:100%;height:112px;object-fit:cover;background:#eef2f5;
+}
+.guest-ai-photo-card figcaption{
+ padding:6px 8px;color:#536578;font-size:10px;line-height:1.35;
+ overflow-wrap:anywhere;
+}
+@media(max-width:520px){
+ .guest-ai-photo-gallery{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .guest-ai-photo-card img{height:105px}
+}
