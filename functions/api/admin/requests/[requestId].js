@@ -1,4 +1,5 @@
 import { audit, currentAdmin, json, sameOrigin } from "../_auth.js";
+import { ensureProjectNumbers } from "../../_project-numbers.js";
 
 const canManage = (admin) => ["super_admin", "admin"].includes(admin?.role);
 const validId = (value) => /^[0-9a-f-]{36}$/i.test(value || "");
@@ -8,6 +9,7 @@ export async function onRequestGet({ request, env, params }) {
   const admin = await currentAdmin(request, env);
   if (!admin) return json({ ok: false, authenticated: false }, 401);
   if (!canManage(admin)) return json({ ok: false, error: "Insufficient permissions" }, 403);
+  await ensureProjectNumbers(env.DB);
 
   const requestId = String(params.requestId || "");
   if (!validId(requestId)) return json({ ok: false, error: "Request not found" }, 404);
