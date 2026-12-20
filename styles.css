@@ -212,3 +212,28 @@
   scroll-behavior:smooth;
   scrollbar-gutter:stable;
 }
+
+/* Guest AI consultant: public pre-project chat and photo review */
+.ai-consultation{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.35fr);align-items:start}
+.ai-consultation-intro{max-width:620px}
+.ai-guest-note{margin-top:16px!important;font-weight:600}
+.ai-chat-panel{min-width:0;background:#fff;border:1px solid #dfe6ed;border-radius:12px;padding:17px;box-shadow:0 8px 24px #062b4d0c}
+.ai-chat-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:13px;color:#102f49}
+.ai-chat-heading span{font-size:10px;color:#6b7b8b}
+.guest-ai-messages{display:grid;gap:9px;max-height:300px;overflow:auto;padding:14px 2px;scroll-behavior:smooth}
+.guest-ai-bubble{max-width:92%;padding:11px 13px;border-radius:10px;background:#edf2f7;color:#23384b;font-size:13px;line-height:1.55;white-space:pre-wrap}
+.guest-ai-bubble.user{justify-self:end;background:#fff1e5}
+.guest-ai-bubble strong{display:block;font-size:10px;margin-bottom:4px;color:#536578}
+.guest-ai-bubble p{margin:0}
+.guest-ai-form{display:grid;gap:10px}
+.guest-ai-form textarea{width:100%;min-height:84px;resize:vertical;border:1px solid #d5dee7;border-radius:8px;padding:12px;font:13px 'DM Sans',Arial;color:#17344d}
+.guest-ai-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.guest-ai-upload{background:#082d4e;color:#fff;border:1px solid #082d4e;min-height:40px;font-size:12px}
+.guest-ai-actions .button-orange{min-height:40px;font-size:12px}
+.guest-ai-photo-count{font-size:11px;color:#667789}
+.guest-ai-status{min-height:16px;margin:0;font-size:11px;color:#526174}
+.guest-ai-status.error{color:#b42318}
+.guest-ai-privacy{font-size:10px;line-height:1.5;color:#788594;margin:11px 0 0}
+#guestAiSend:disabled{opacity:.6;cursor:wait}
+@media(max-width:850px){.ai-consultation{grid-template-columns:1fr}.ai-chat-panel{width:100%}}
+@media(max-width:520px){.ai-chat-panel{padding:12px}.guest-ai-actions{align-items:stretch}.guest-ai-actions>*{flex:1}.guest-ai-photo-count{flex-basis:100%}}
