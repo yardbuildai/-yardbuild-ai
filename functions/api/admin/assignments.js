@@ -11,7 +11,7 @@ export async function onRequestGet({ request, env }) {
 
   const [requests, experts] = await Promise.all([
     env.DB.prepare(
-      `SELECT r.id, r.title, r.status, r.created_at,
+      `SELECT r.id, r.project_number, r.title, r.status, r.created_at,
               a.expert_id, e.full_name AS expert_name, a.status AS assignment_status
          FROM customer_requests r
          LEFT JOIN expert_request_assignments a
