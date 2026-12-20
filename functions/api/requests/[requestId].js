@@ -1,4 +1,5 @@
 import { currentCustomer, json } from "../auth/_auth.js";
+import { ensureProjectNumbers } from "../_project-numbers.js";
 
 const validId = (value) => /^[0-9a-f-]{36}$/i.test(value || "");
 
@@ -6,6 +7,7 @@ export async function onRequestGet({ request, env, params }) {
   if (!env.DB) return json({ ok: false, error: "Request service is temporarily unavailable" }, 503);
   const customer = await currentCustomer(request, env);
   if (!customer) return json({ ok: false, authenticated: false }, 401);
+  await ensureProjectNumbers(env.DB);
 
   const id = String(params.requestId || "");
   if (!validId(id)) return json({ ok: false, error: "Request not found" }, 404);
