@@ -44,13 +44,31 @@ function setLanguage(lang){const dict=translations[lang]||translations.en;docume
 const saved=localStorage.getItem('yb-language');const browser=(navigator.language||'en').slice(0,2);setLanguage(saved|| (translations[browser]?browser:'en'));languageSelect.addEventListener('change',e=>setLanguage(e.target.value));
 document.getElementById('year').textContent=new Date().getFullYear();
 document.getElementById('menuToggle').addEventListener('click',()=>{const nav=document.querySelector('.main-nav');const open=nav.classList.toggle('open');document.getElementById('menuToggle').setAttribute('aria-expanded',String(open));document.getElementById('menuToggle').setAttribute('aria-label',open?'Close menu':'Open menu')});
+const guestAiPreviewUrls=[];
 document.getElementById('propertyPhotos').addEventListener('change',e=>{
  const files=[...e.target.files].filter(file=>file.type.startsWith('image/'));
- const box=document.getElementById('uploadPreview');box.innerHTML='';
+ const box=document.getElementById('uploadPreview');box.replaceChildren();
  files.slice(0,8).forEach(file=>{const img=document.createElement('img');img.alt=file.name;img.src=URL.createObjectURL(file);box.appendChild(img)});
- if(files.length>8)box.insertAdjacentHTML('beforeend','<small>Showing first 8 photos</small>');
+ if(files.length>8){const note=document.createElement('small');note.textContent='Showing first 8 photos';box.appendChild(note)}
  const count=document.getElementById('guestAiPhotoCount');
  if(count)count.textContent=files.length?files.length+' photo(s) selected':'';
+ const preview=document.getElementById('guestAiSelectedPreview');
+ if(preview){
+  guestAiPreviewUrls.forEach(url=>URL.revokeObjectURL(url));guestAiPreviewUrls.length=0;preview.replaceChildren();
+  if(files.length){
+   const heading=document.createElement('div');heading.className='guest-ai-selected-heading';heading.textContent='Selected photos / Выбранные фотографии';preview.appendChild(heading);
+   const strip=document.createElement('div');strip.className='guest-ai-selected-strip';
+   files.slice(0,4).forEach(file=>{
+    const card=document.createElement('figure');card.className='guest-ai-selected-card';
+    const img=document.createElement('img');img.alt=file.name;img.src=URL.createObjectURL(file);guestAiPreviewUrls.push(img.src);
+    const caption=document.createElement('figcaption');caption.textContent=file.name;
+    card.append(img,caption);strip.appendChild(card);
+   });
+   preview.appendChild(strip);
+   if(files.length>4){const note=document.createElement('p');note.className='guest-ai-selected-note';note.textContent='The AI can analyse up to 4 photos per message. / ИИ может анализировать до 4 фотографий за сообщение.';preview.appendChild(note)}
+   preview.hidden=false;
+  }else preview.hidden=true;
+ }
  if(files.length){document.getElementById('ai').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('guestAiInput').focus({preventScroll:true});}
 });
 
