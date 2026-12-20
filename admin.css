@@ -105,3 +105,15 @@ footer{padding:18px 4px;color:#8392a0;text-align:center;font-size:10px;letter-sp
 .audit-outcome.success{color:#21643b}
 .audit-outcome.denied{color:#b42318}
 .audit-outcome.error{color:#9a5a08}
+
+
+.admin-form textarea,.admin-form select{width:100%;min-height:44px;padding:11px 13px;border:1px solid #cbd6e0;border-radius:7px;font:inherit;color:#14283a;background:#fff}
+.admin-form textarea{resize:vertical;line-height:1.5}
+.admin-form textarea:focus,.admin-form select:focus{outline:3px solid rgba(28,111,170,.15);border-color:#1c6faa}
+#expertProfileEditor{scroll-margin-top:20px}
+#expertProfileForm{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+#expertProfileForm label,#expertProfileForm input,#expertProfileForm textarea,#expertProfileForm select,#expertProfileForm .notice,#expertProfileForm button,#expertProfileForm .message{grid-column:1/-1}
+#expertProfileForm input,#expertProfileForm textarea,#expertProfileForm select{max-width:100%}
+#expertsTableBody td:last-child{white-space:nowrap}
+#expertsTableBody td:last-child button{margin:2px 4px 2px 0}
+@media(max-width:600px){#expertProfileForm{grid-template-columns:1fr}.admin-form textarea,.admin-form select{font-size:16px}}
