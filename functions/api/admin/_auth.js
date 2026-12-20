@@ -42,6 +42,22 @@ export function cookieValue(request, name) {
   return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
 }
 
+// Central permission matrix. Enforce capabilities in every API, not only in the UI.
+const ADMIN_PERMISSIONS = {
+  super_admin: new Set(["admin_manage", "projects_read", "projects_reply", "projects_assign", "experts_manage", "documents_read", "documents_upload", "content_manage", "audit_read"]),
+  admin: new Set(["projects_read", "projects_reply", "projects_assign", "experts_manage", "documents_read", "documents_upload", "audit_read"]),
+  support: new Set(["projects_read", "projects_reply", "documents_read"]),
+  content_manager: new Set(["content_manage"]),
+};
+
+export function canAccess(admin, permission) {
+  return Boolean(admin?.role && ADMIN_PERMISSIONS[admin.role]?.has(permission));
+}
+
+export function requirePermission(admin, permission) {
+  return canAccess(admin, permission);
+}
+
 export async function currentAdmin(request, env) {
   const token = cookieValue(request, "yb_admin_session");
   if (!token || !env.DB) return null;
