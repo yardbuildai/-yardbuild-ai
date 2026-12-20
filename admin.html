@@ -186,10 +186,54 @@
             <input id="expertPhone" name="phone" type="tel" maxlength="40">
             <label for="expertSpecializations">Specialisations (comma-separated)</label>
             <input id="expertSpecializations" name="specializations" type="text" maxlength="800" placeholder="Renovation, roofing, concrete restoration">
+            <label for="expertQualification">Qualifications / certificates</label>
+            <textarea id="expertQualification" rows="3" maxlength="2000" placeholder="Professional qualifications and certificates"></textarea>
+            <label for="expertExperience">Years of experience</label>
+            <input id="expertExperience" type="number" min="0" max="80" step="1">
+            <label for="expertLanguages">Languages (comma-separated)</label>
+            <input id="expertLanguages" type="text" maxlength="800" placeholder="English, Greek, Russian">
+            <label for="expertServiceAreas">Service areas (comma-separated)</label>
+            <input id="expertServiceAreas" type="text" maxlength="800" placeholder="Nicosia, Limassol, Larnaca">
+            <label for="expertAvailability">Availability</label>
+            <select id="expertAvailability">
+              <option value="unknown">Not specified</option>
+              <option value="available">Available</option>
+              <option value="limited">Limited availability</option>
+              <option value="unavailable">Unavailable</option>
+            </select>
+            <label for="expertWorkload">Workload capacity (0–100)</label>
+            <input id="expertWorkload" type="number" min="0" max="100" step="1" placeholder="Optional">
             <button type="submit" class="primary-button">Create expert profile</button>
             <p id="createExpertMessage" class="message" role="status" aria-live="polite"></p>
           </form>
         </section>
+
+
+          <section id="expertProfileEditor" class="request-details" hidden>
+            <div class="request-detail-heading">
+              <div><p class="eyebrow">EXPERT PROFILE</p><h3 id="expertProfileHeading">Edit expert profile</h3><p class="request-meta">Profile details used for expert recommendations and project matching.</p></div>
+              <button type="button" class="secondary-button" id="closeExpertProfile">Close</button>
+            </div>
+            <form id="expertProfileForm" class="admin-form" style="width:100%;max-width:680px">
+              <label for="editExpertName">Full name</label><input id="editExpertName" maxlength="160" required>
+              <label for="editExpertEmail">Email</label><input id="editExpertEmail" type="email" maxlength="254" required>
+              <label for="editExpertPhone">Phone</label><input id="editExpertPhone" type="tel" maxlength="40">
+              <label for="editExpertSpecializations">Specialisations (comma-separated)</label><input id="editExpertSpecializations" maxlength="800">
+              <label for="editExpertQualification">Qualifications / certificates</label><textarea id="editExpertQualification" rows="4" maxlength="2000"></textarea>
+              <label for="editExpertExperience">Years of experience</label><input id="editExpertExperience" type="number" min="0" max="80" step="1">
+              <label for="editExpertLanguages">Languages (comma-separated)</label><input id="editExpertLanguages" maxlength="800">
+              <label for="editExpertServiceAreas">Service areas (comma-separated)</label><input id="editExpertServiceAreas" maxlength="800">
+              <label for="editExpertAvailability">Availability</label>
+              <select id="editExpertAvailability">
+                <option value="unknown">Not specified</option><option value="available">Available</option><option value="limited">Limited availability</option><option value="unavailable">Unavailable</option>
+              </select>
+              <label for="editExpertWorkload">Workload capacity (0–100)</label><input id="editExpertWorkload" type="number" min="0" max="100" step="1">
+              <div class="notice" id="expertPerformanceSummary">Performance metrics are read-only and will be calculated from completed projects.</div>
+              <button type="submit" class="primary-button">Save expert profile</button>
+              <p id="expertProfileMessage" class="message" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+
 
       </section>
     </section>
