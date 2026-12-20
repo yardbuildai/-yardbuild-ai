@@ -1,6 +1,5 @@
-import { audit, currentAdmin, json, sameOrigin } from "../_auth.js";
+import { audit, canAccess, currentAdmin, json, sameOrigin } from "../_auth.js";
 
-const canManage = (admin) => ["super_admin", "admin"].includes(admin?.role);
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function parseSpecializations(value) {
@@ -14,7 +13,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Expert registry is unavailable" }, 503);
   const admin = await currentAdmin(request, env);
   if (!admin) return json({ ok: false, authenticated: false }, 401);
-  if (!canManage(admin)) return json({ ok: false, error: "Insufficient permissions" }, 403);
+  if (!canAccess(admin, "experts_manage")) return json({ ok: false, error: "Insufficient permissions" }, 403);
 
   const result = await env.DB.prepare(
     `SELECT id, email, full_name, phone, specializations_json, qualification,
@@ -42,7 +41,7 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Expert registry is unavailable" }, 503);
   const admin = await currentAdmin(request, env);
   if (!admin) return json({ ok: false, authenticated: false }, 401);
-  if (!canManage(admin)) return json({ ok: false, error: "Insufficient permissions" }, 403);
+  if (!canAccess(admin, "experts_manage")) return json({ ok: false, error: "Insufficient permissions" }, 403);
 
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid request" }, 400); }
