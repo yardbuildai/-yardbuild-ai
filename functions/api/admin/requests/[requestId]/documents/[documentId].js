@@ -1,14 +1,13 @@
-import { currentAdmin, json } from "../../../../admin/_auth.js";
+import { canAccess, currentAdmin, json } from "../../../../admin/_auth.js";
 import { decryptDocument } from "../../../../requests/_documents.js";
 
-const canManage = (admin) => ["super_admin", "admin"].includes(admin?.role);
 const validId = (value) => /^[0-9a-f-]{36}$/i.test(value || "");
 
 export async function onRequestGet({ request, env, params }) {
   if (!env.DB || !env.DOCS || !env.AUTH_SECRET) return json({ ok: false, error: "Document storage is not configured" }, 503);
   const admin = await currentAdmin(request, env);
   if (!admin) return json({ ok: false, authenticated: false }, 401);
-  if (!canManage(admin)) return json({ ok: false, error: "Insufficient permissions" }, 403);
+  if (!canAccess(admin, "documents_read")) return json({ ok: false, error: "Insufficient permissions" }, 403);
 
   const requestId = String(params.requestId || "");
   const documentId = String(params.documentId || "");
