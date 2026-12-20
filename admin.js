@@ -113,8 +113,8 @@ async function showClientRequest(requestId){
   if(gallery.childElementCount)docs.prepend(gallery);
   const messages=document.getElementById('clientRequestMessages');messages.replaceChildren();
   for(const entry of (Array.isArray(data.messages)?data.messages:[])){
-   const bubble=document.createElement('article');bubble.className='conversation-message '+(entry.sender_type==='team'?'from-team':'from-customer');
-   const label=document.createElement('strong');label.textContent=entry.sender_type==='team'?'YARD BUILD AI team':entry.sender_type==='system'?'System':'Client';
+   const bubble=document.createElement('article');bubble.className='conversation-message '+(entry.sender_type==='expert'?'from-expert':entry.sender_type==='admin'||entry.sender_type==='team'?'from-admin':entry.sender_type==='system'?'from-system':'from-customer');
+   const label=document.createElement('strong');label.textContent=entry.sender_type==='expert'?'Expert'+(entry.sender_name?' · '+entry.sender_name:''):entry.sender_type==='admin'||entry.sender_type==='team'?'Administrator':entry.sender_type==='system'?'YARD BUILD AI':'Client';
    const body=document.createElement('p');body.textContent=entry.message||'';
    const time=document.createElement('time');time.textContent=entry.created_at||'';
    bubble.append(label,body,time);messages.append(bubble);
