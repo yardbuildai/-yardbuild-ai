@@ -346,17 +346,27 @@ function appendAuditDetails(cell,item,actionPair){
  }
  const summary=document.createElement("div");
  summary.className="audit-summary";
- let summaryText=actionPair[0];
- if(metadata&&typeof metadata==="object"){
-  if(metadata.email)summaryText+=" · "+metadata.email;
-  if(metadata.previousStatus&&metadata.status)summaryText+=" · "+auditStatusLabel(metadata.previousStatus)+" → "+auditStatusLabel(metadata.status);
-  else if(metadata.status)summaryText+=" · "+auditStatusLabel(metadata.status);
-  if(metadata.previousRole&&metadata.role)summaryText+=" · "+auditRoleLabel(metadata.previousRole)+" → "+auditRoleLabel(metadata.role);
-  else if(metadata.role)summaryText+=" · "+auditRoleLabel(metadata.role);
- }
- summary.textContent=summaryText;
+ summary.textContent=actionPair[0];
  cell.append(summary);
  if(metadata&&typeof metadata==="object"&&Object.keys(metadata).length){
+  const target=metadata.email||metadata.customerEmail||metadata.expertEmail||"";
+  if(target){
+   const targetLine=document.createElement("div");
+   targetLine.className="audit-target";
+   targetLine.textContent=target;
+   cell.append(targetLine);
+  }
+  const changes=[];
+  if(metadata.previousStatus&&metadata.status)changes.push(auditStatusLabel(metadata.previousStatus)+" → "+auditStatusLabel(metadata.status));
+  else if(metadata.status)changes.push(auditStatusLabel(metadata.status));
+  if(metadata.previousRole&&metadata.role)changes.push(auditRoleLabel(metadata.previousRole)+" → "+auditRoleLabel(metadata.role));
+  else if(metadata.role)changes.push(auditRoleLabel(metadata.role));
+  if(changes.length){
+   const changeLine=document.createElement("div");
+   changeLine.className="audit-change";
+   changeLine.textContent=changes.join(" · ");
+   cell.append(changeLine);
+  }
   const more=document.createElement("details");more.className="audit-more";
   const toggle=document.createElement("summary");toggle.textContent="More details / Подробнее";more.append(toggle);
   const list=document.createElement("dl");list.className="audit-meta-list";
@@ -370,12 +380,8 @@ function appendAuditDetails(cell,item,actionPair){
   const rawToggle=document.createElement("summary");rawToggle.textContent="Technical data / Технические данные";raw.append(rawToggle);
   const pre=document.createElement("pre");pre.textContent=JSON.stringify(metadata,null,2);raw.append(pre);
   more.append(raw);cell.append(more);
- }else if(item.metadata_json){
-  const fallback=document.createElement("details");fallback.className="audit-raw";
-  const toggle=document.createElement("summary");toggle.textContent="Technical data / Технические данные";fallback.append(toggle);
-  const pre=document.createElement("pre");pre.textContent=String(item.metadata_json);fallback.append(pre);cell.append(fallback);
  }else{
-  const empty=document.createElement("span");empty.className="audit-empty";empty.textContent="No additional details / Нет дополнительных сведений";cell.append(empty);
+  const empty=document.createElement("span");empty.className="audit-empty";empty.textContent="—";cell.append(empty);
  }
 }
 async function loadAuditLog(){
@@ -404,7 +410,7 @@ async function loadAuditLog(){
    const action=document.createElement('td');
    const actionPair=auditActionLabel(item.action);
    const actionTitle=document.createElement('div');actionTitle.className='audit-action-title';actionTitle.textContent=actionPair[0];
-   const actionSub=document.createElement('div');actionSub.className='audit-action-subtitle';actionSub.textContent=actionPair[1]+' · '+String(item.action||'').replaceAll('_',' ');
+   const actionSub=document.createElement('div');actionSub.className='audit-action-subtitle';actionSub.textContent=actionPair[1];
    action.append(actionTitle,actionSub);
    const outcomeCell=document.createElement('td');const badge=document.createElement('span');badge.className='audit-outcome '+String(item.outcome||'').toLowerCase();badge.textContent=auditStatusLabel(item.outcome);outcomeCell.append(badge);
    const details=document.createElement('td');details.className='audit-details';appendAuditDetails(details,item,actionPair);
