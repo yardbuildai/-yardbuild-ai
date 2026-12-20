@@ -18,7 +18,7 @@ export async function onRequestGet({ request, env, params }) {
   if (!validId(requestId)) return json({ ok: false, error: "Request not found" }, 404);
 
   const item = await env.DB.prepare(
-    `SELECT r.id, r.title, r.description, r.status, r.created_at, r.updated_at,
+    `SELECT r.id, r.project_number, r.title, r.description, r.status, r.created_at, r.updated_at,
             a.status AS assignment_status, a.assigned_at
        FROM expert_request_assignments a
        JOIN customer_requests r ON r.id = a.request_id
