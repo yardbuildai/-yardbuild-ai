@@ -1,6 +1,5 @@
-import { audit, currentAdmin, json, sameOrigin } from "../_auth.js";
+import { audit, canAccess, currentAdmin, json, sameOrigin } from "../_auth.js";
 
-const canManage = (admin) => ["super_admin", "admin"].includes(admin?.role);
 const validId = (value) => /^[0-9a-f-]{36}$/i.test(value || "");
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const statuses = new Set(["draft", "invited", "active", "suspended", "archived"]);
@@ -17,7 +16,7 @@ export async function onRequestPatch({ request, env, params }) {
   if (!env.DB) return json({ ok: false, error: "Expert registry is unavailable" }, 503);
   const admin = await currentAdmin(request, env);
   if (!admin) return json({ ok: false, authenticated: false }, 401);
-  if (!canManage(admin)) return json({ ok: false, error: "Insufficient permissions" }, 403);
+  if (!canAccess(admin, "experts_manage")) return json({ ok: false, error: "Insufficient permissions" }, 403);
 
   const id = String(params.expertId || "");
   if (!validId(id)) return json({ ok: false, error: "Expert not found" }, 404);
