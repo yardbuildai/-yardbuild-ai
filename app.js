@@ -28,6 +28,12 @@ Object.assign(translations.el,{documentsTitle:"Συνημμένα",documentsEmpt
 Object.assign(translations.de,{documentsTitle:"Anhänge",documentsEmpty:"Noch keine Dateien angehängt.",documentChoose:"Foto oder PDF auswählen (max. 10 MB)",documentUpload:"Datei hochladen",documentUploading:"Wird hochgeladen und verschlüsselt…",documentUploaded:"Datei wurde hochgeladen und verschlüsselt.",documentUploadFailed:"Die Datei konnte nicht hochgeladen werden.",documentEncrypted:"Verschlüsselt",documentDownload:"Herunterladen"});
 Object.assign(translations.ro,{documentsTitle:"Fișiere atașate",documentsEmpty:"Nu există încă fișiere atașate.",documentChoose:"Alegeți o fotografie sau un PDF (max. 10 MB)",documentUpload:"Încarcă fișierul",documentUploading:"Se încarcă și se criptează…",documentUploaded:"Fișierul a fost încărcat și criptat.",documentUploadFailed:"Fișierul nu a putut fi încărcat.",documentEncrypted:"Criptat",documentDownload:"Descarcă"});
 
+Object.assign(translations.en,{projectsTitle:"My projects",newProjectButton:"+ New project",newRequestTitle:"Create a new project",requestTitleLabel:"Project name",requestDescriptionLabel:"Describe the work you need",createRequest:"Create project",cancelProject:"Cancel",projectsListTitle:"Your projects",projectsEmpty:"You have not created any projects yet.",selectProject:"Select a project to view its details and conversation.",conversationTitle:"Project conversation",requestCreated:"Your project has been created."});
+Object.assign(translations.ru,{projectsTitle:"Мои проекты",newProjectButton:"+ Новый проект",newRequestTitle:"Создать новый проект",requestTitleLabel:"Название проекта",requestDescriptionLabel:"Опишите, какие работы требуются",createRequest:"Создать проект",cancelProject:"Отмена",projectsListTitle:"Список проектов",requestsEmpty:"У вас пока нет проектов.",selectProject:"Выберите проект, чтобы посмотреть информацию и переписку.",conversationTitle:"Переписка по проекту",requestCreated:"Проект создан."});
+Object.assign(translations.el,{projectsTitle:"Τα έργα μου",newProjectButton:"+ Νέο έργο",newRequestTitle:"Δημιουργία νέου έργου",requestTitleLabel:"Όνομα έργου",requestDescriptionLabel:"Περιγράψτε τις εργασίες που χρειάζεστε",createRequest:"Δημιουργία έργου",cancelProject:"Ακύρωση",projectsListTitle:"Λίστα έργων",requestsEmpty:"Δεν έχετε δημιουργήσει ακόμη έργα.",selectProject:"Επιλέξτε ένα έργο για να δείτε τις λεπτομέρειες και τη συνομιλία.",conversationTitle:"Συνομιλία έργου",requestCreated:"Το έργο δημιουργήθηκε."});
+Object.assign(translations.de,{projectsTitle:"Meine Projekte",newProjectButton:"+ Neues Projekt",newRequestTitle:"Neues Projekt erstellen",requestTitleLabel:"Projektname",requestDescriptionLabel:"Beschreiben Sie die benötigten Arbeiten",createRequest:"Projekt erstellen",cancelProject:"Abbrechen",projectsListTitle:"Projektliste",requestsEmpty:"Sie haben noch keine Projekte erstellt.",selectProject:"Wählen Sie ein Projekt, um Details und Nachrichten zu sehen.",conversationTitle:"Projektkommunikation",requestCreated:"Das Projekt wurde erstellt."});
+Object.assign(translations.ro,{projectsTitle:"Proiectele mele",newProjectButton:"+ Proiect nou",newRequestTitle:"Creează un proiect nou",requestTitleLabel:"Numele proiectului",requestDescriptionLabel:"Descrieți lucrările necesare",createRequest:"Creează proiectul",cancelProject:"Anulează",projectsListTitle:"Lista proiectelor",requestsEmpty:"Nu ați creat încă niciun proiect.",selectProject:"Selectați un proiect pentru a vedea detaliile și conversația.",conversationTitle:"Conversația proiectului",requestCreated:"Proiectul a fost creat."});
+
 const languageSelect=document.getElementById('language');
 function setLanguage(lang){const dict=translations[lang]||translations.en;document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(dict[key]!==undefined)el.innerHTML=dict[key]});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(dict[key])el.placeholder=dict[key]});localStorage.setItem('yb-language',lang);languageSelect.value=lang}
 const saved=localStorage.getItem('yb-language');const browser=(navigator.language||'en').slice(0,2);setLanguage(saved|| (translations[browser]?browser:'en'));languageSelect.addEventListener('change',e=>setLanguage(e.target.value));
@@ -57,6 +63,7 @@ const requestDetail=document.getElementById('requestDetail');
 const requestDetailEmpty=document.getElementById('requestDetailEmpty');
 const requestMessages=document.getElementById('requestMessages');
 let activeRequestId=null;
+let isCreatingProject=false;
 const attachmentPreviewUrls=new Set();
 const tr=(key)=>((translations[document.documentElement.lang]||translations.en)[key]||translations.en[key]||key);
 const expertWorkspace=document.getElementById('expertWorkspace');
@@ -71,7 +78,8 @@ function setCabinetMode(mode){
  const expertMode=activeCabinetMode==='expert';
  accountRoleBar.hidden=!accountRoles.includes('expert');
  expertWorkspace.hidden=!expertMode;
- document.getElementById('newRequestForm').hidden=expertMode;
+ document.getElementById('newRequestForm').hidden=expertMode||!isCreatingProject;
+ document.getElementById('newProjectButton').hidden=expertMode;
  document.getElementById('requestsMessage').hidden=expertMode;
  document.querySelector('.request-columns').hidden=expertMode;
  document.querySelector('#customerWorkspace .workspace-heading h3').textContent=tr(expertMode?'expertWorkspaceTitle':'requestsTitle');
@@ -99,9 +107,11 @@ function showExpertRequestsMessage(message,isError=false){
 function makeExpertRequestCard(item){
  const button=document.createElement('button');button.type='button';
  button.className='request-card'+(item.id===activeExpertRequestId?' active':'');
- const title=document.createElement('strong');title.textContent=(item.project_number?item.project_number+' · ':'')+(item.title||'Request');
+ const title=document.createElement('strong');title.textContent=item.title||'Project';
+ const number=document.createElement('span');number.className='project-number-label';number.textContent=/^YB-\\d{4}-\\d{4,}$/.test(item.project_number||'')?item.project_number:'';
  const meta=document.createElement('span');meta.className='request-card-meta';
  meta.textContent=tr(statusKey(item.status))+' · '+formatRequestDate(item.updated_at||item.created_at);
+ if(number.textContent)button.append(number);
  button.append(title,meta);
  button.addEventListener('click',()=>openExpertRequest(item.id));
  return button;
@@ -134,7 +144,7 @@ async function openExpertRequest(id){
  try{
   const response=await fetch('/api/expert/requests/'+encodeURIComponent(id),{credentials:'same-origin',cache:'no-store'});
   const data=await response.json();if(!response.ok)throw new Error(data.error||tr('loadFailed'));
-  document.getElementById('expertDetailTitle').textContent=(data.request.project_number?data.request.project_number+' · ':'')+data.request.title;
+  document.getElementById('expertDetailTitle').textContent=((/^YB-\\d{4}-\\d{4,}$/.test(data.request.project_number||''))?data.request.project_number+' · ':'')+data.request.title;
   document.getElementById('expertDetailDescription').textContent=data.request.description;
   const status=document.getElementById('expertDetailStatus');status.textContent=tr(statusKey(data.request.status));status.className='request-status '+data.request.status;
   const messages=document.getElementById('expertRequestMessages');messages.replaceChildren();
@@ -158,9 +168,10 @@ const statusKey=(status)=>status==='in_progress'?'statusInProgress':status==='wa
 const formatRequestDate=(value)=>{if(!value)return '';const date=new Date(value.replace(' ','T')+'Z');return Number.isNaN(date.getTime())?value:date.toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'})};
 function makeRequestCard(item){
  const button=document.createElement('button');button.type='button';button.className='request-card'+(item.id===activeRequestId?' active':'');
- const title=document.createElement('strong');title.textContent=(item.project_number?item.project_number+' · ':'')+item.title;
+ const title=document.createElement('strong');title.textContent=item.title||'Project';
+ const number=document.createElement('span');number.className='project-number-label';number.textContent=/^YB-\\d{4}-\\d{4,}$/.test(item.project_number||'')?item.project_number:'';
  const meta=document.createElement('span');meta.className='request-card-meta';meta.textContent=tr(statusKey(item.status))+' · '+formatRequestDate(item.updated_at||item.created_at);
- button.append(title,meta);button.addEventListener('click',()=>openCustomerRequest(item.id));return button;
+ if(number.textContent)button.append(number);button.append(title,meta);button.addEventListener('click',()=>openCustomerRequest(item.id));return button;
 }
 async function loadCustomerRequests(){
  if(!customerWorkspace||customerWorkspace.hidden)return;
@@ -182,7 +193,7 @@ async function openCustomerRequest(id){
  try{
   const response=await fetch('/api/requests/'+encodeURIComponent(id),{credentials:'same-origin'});
   const data=await response.json();if(!response.ok)throw new Error(data.error||tr('loadFailed'));
-  document.getElementById('detailTitle').textContent=(data.request.project_number?data.request.project_number+' · ':'')+data.request.title;
+  document.getElementById('detailTitle').textContent=((/^YB-\\d{4}-\\d{4,}$/.test(data.request.project_number||''))?data.request.project_number+' · ':'')+data.request.title;
   document.getElementById('detailDescription').textContent=data.request.description;
   const status=document.getElementById('detailStatus');status.textContent=tr(statusKey(data.request.status));status.className='request-status '+data.request.status;
   const documentList=document.getElementById('requestDocuments');documentList.replaceChildren();
@@ -227,6 +238,19 @@ async function openCustomerRequest(id){
   await loadCustomerRequests();
  }catch(error){showRequestsMessage(error.message||tr('loadFailed'),true)}
 }
+document.getElementById('newProjectButton').addEventListener('click',()=>{
+ isCreatingProject=true;
+ document.getElementById('newRequestForm').hidden=false;
+ document.getElementById('requestTitle').focus();
+ document.getElementById('newRequestForm').scrollIntoView({behavior:'smooth',block:'center'});
+});
+document.getElementById('cancelNewProject').addEventListener('click',()=>{
+ isCreatingProject=false;
+ document.getElementById('newRequestForm').reset();
+ document.getElementById('newRequestForm').hidden=true;
+ document.getElementById('requestUploadProgress').hidden=true;
+ showRequestsMessage('');
+});
 document.getElementById('newRequestForm').addEventListener('submit',async event=>{
  event.preventDefault();
  const form=event.currentTarget;
@@ -262,6 +286,7 @@ document.getElementById('newRequestForm').addEventListener('submit',async event=
   }
   progressBar.value=100;progressLabel.textContent=tr('requestUploadDone');
   form.reset();
+  isCreatingProject=false;form.hidden=true;
   await loadCustomerRequests();
   if(data.request?.id)await openCustomerRequest(data.request.id);
   showRequestsMessage(tr('requestCreated'));
