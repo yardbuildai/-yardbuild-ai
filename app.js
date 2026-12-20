@@ -61,7 +61,7 @@ const accountEmail=document.getElementById('accountEmail');
 const accountCode=document.getElementById('accountCode');
 const signedInPanel=document.getElementById('signedInPanel');
 const setAccountMessage=(message,isError=false)=>{accountMessage.textContent=message;accountMessage.classList.toggle('error',isError)};
-const showSignedIn=(customer)=>{requestCodeForm.hidden=true;verifyCodeForm.hidden=true;signedInPanel.hidden=false;document.getElementById('accountIntroText').hidden=true;document.getElementById('signedInEmail').textContent=customer.email;document.getElementById('customerWorkspace').hidden=false;setAccountMessage('');loadAccountRoles();acceptPendingExpertInvitation()};
+const showSignedIn=(customer)=>{requestCodeForm.hidden=true;verifyCodeForm.hidden=true;signedInPanel.hidden=false;document.getElementById('accountIntroText').hidden=true;document.getElementById('signedInEmail').textContent=customer.email;document.getElementById('customerWorkspace').hidden=false;setAccountMessage('');loadAccountRoles().then(restorePendingAiProject);acceptPendingExpertInvitation()};
 async function checkCustomerSession(){try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(r.ok){const data=await r.json();if(data.admin){window.location.replace('/admin.html');return}if(data.customer)showSignedIn(data.customer)}}catch{}}
 requestCodeForm.addEventListener('submit',async e=>{e.preventDefault();setAccountMessage('');const button=requestCodeForm.querySelector('button[type="submit"]');button.disabled=true;try{const r=await fetch('/api/auth/request-code',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:accountEmail.value.trim()})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Could not send code');document.getElementById('codeSentNotice').textContent=(translations[document.documentElement.lang]||translations.en).codeSent+accountEmail.value.trim()+'.';requestCodeForm.hidden=true;verifyCodeForm.hidden=false;accountCode.focus()}catch(err){setAccountMessage(err.message,true)}finally{button.disabled=false}});
 verifyCodeForm.addEventListener('submit',async e=>{e.preventDefault();setAccountMessage('');const button=verifyCodeForm.querySelector('button[type="submit"]');button.disabled=true;try{const r=await fetch('/api/auth/verify-code',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:accountEmail.value.trim(),code:accountCode.value.trim()})});const data=await r.json();if(!r.ok)throw new Error(data.error||'The code is invalid or expired');if(data.admin){window.location.assign('/admin.html');return}if(!data.customer)throw new Error('The server did not return an account session');showSignedIn(data.customer)}catch(err){setAccountMessage(err.message,true)}finally{button.disabled=false}});
@@ -496,6 +496,7 @@ const guestAiMessages=document.getElementById('guestAiMessages');
 const guestAiStatus=document.getElementById('guestAiStatus');
 const guestAiPhotoInput=document.getElementById('propertyPhotos');
 const guestAiHistory=[];
+let guestAiFiles=[];
 const guestAiText={
  en:{guest:"You can talk to the AI consultant and share photos without creating a project or registering.",title:"YARD BUILD AI Consultant",guestBadge:"Guest consultation · No registration",welcome:"Hello! Tell me what you would like to repair or improve. You can also attach photos of the property.",placeholder:"Describe the property and what you would like help with...",addPhotos:"Add property photos",send:"Ask AI consultant",privacy:"This is a preliminary AI consultation, not a technical inspection. Your guest chat and photos are not saved as a project.",you:"You",assistant:"YARD BUILD AI",working:"The AI consultant is reviewing your message...",empty:"Please write a message or attach a photo."},
  ru:{guest:"Вы можете пообщаться с AI-консультантом и отправить фотографии без регистрации и создания проекта.",title:"AI-консультант YARD BUILD AI",guestBadge:"Гостевая консультация · Без регистрации",welcome:"Здравствуйте! Расскажите, что вы хотите отремонтировать или улучшить. Можно также прикрепить фотографии объекта.",placeholder:"Опишите объект и расскажите, с чем нужна помощь...",addPhotos:"Добавить фотографии объекта",send:"Спросить AI-консультанта",privacy:"Это предварительная консультация ИИ, а не техническое обследование. Гостевая переписка и фотографии не сохраняются как проект.",you:"Вы",assistant:"YARD BUILD AI",working:"AI-консультант анализирует сообщение...",empty:"Напишите сообщение или прикрепите фотографию."},
@@ -503,6 +504,11 @@ const guestAiText={
  de:{guest:"Sie können mit dem KI-Berater chatten und Fotos senden, ohne sich zu registrieren oder ein Projekt anzulegen.",title:"YARD BUILD AI-Berater",guestBadge:"Gastberatung · Keine Registrierung",welcome:"Hallo! Beschreiben Sie, was Sie reparieren oder verbessern möchten. Sie können auch Fotos der Immobilie anhängen.",placeholder:"Beschreiben Sie die Immobilie und wobei Sie Hilfe benötigen...",addPhotos:"Objektfotos hinzufügen",send:"KI-Berater fragen",privacy:"Dies ist eine vorläufige KI-Beratung, keine technische Inspektion. Gastchat und Fotos werden nicht als Projekt gespeichert.",you:"Sie",assistant:"YARD BUILD AI",working:"Der KI-Berater prüft Ihre Nachricht...",empty:"Bitte schreiben Sie eine Nachricht oder fügen Sie ein Foto hinzu."},
  ro:{guest:"Puteți discuta cu consultantul AI și trimite fotografii fără înregistrare sau crearea unui proiect.",title:"Consultant AI YARD BUILD AI",guestBadge:"Consultație pentru vizitatori · Fără înregistrare",welcome:"Bună ziua! Spuneți-ne ce doriți să reparați sau să îmbunătățiți. Puteți atașa și fotografii ale proprietății.",placeholder:"Descrieți proprietatea și cu ce aveți nevoie de ajutor...",addPhotos:"Adăugați fotografii",send:"Întrebați consultantul AI",privacy:"Aceasta este o consultație AI preliminară, nu o inspecție tehnică. Conversația și fotografiile vizitatorului nu sunt salvate ca proiect.",you:"Dumneavoastră",assistant:"YARD BUILD AI",working:"Consultantul AI analizează mesajul...",empty:"Scrieți un mesaj sau atașați o fotografie."}
 };
+Object.assign(guestAiText.en,{continueProject:"Continue and create a project",handoffNote:"When you continue, your consultation will be added to your project so our team can review it.",loginPrompt:"Sign in or create your account to continue. Your AI consultation will be transferred to the project form.",projectTitle:"AI consultation – property renovation"});
+Object.assign(guestAiText.ru,{continueProject:"Продолжить и создать проект",handoffNote:"При продолжении консультация будет добавлена в проект, чтобы наша команда могла её изучить.",loginPrompt:"Войдите или создайте аккаунт, чтобы продолжить. Консультация AI будет перенесена в форму проекта.",projectTitle:"Консультация AI — ремонт объекта"});
+Object.assign(guestAiText.el,{continueProject:"Συνέχεια και δημιουργία έργου",handoffNote:"Η συνομιλία θα προστεθεί στο έργο σας ώστε να την εξετάσει η ομάδα μας.",loginPrompt:"Συνδεθείτε ή δημιουργήστε λογαριασμό για να συνεχίσετε. Η συνομιλία AI θα μεταφερθεί στη φόρμα έργου.",projectTitle:"Συμβουλευτική AI — ανακαίνιση ακινήτου"});
+Object.assign(guestAiText.de,{continueProject:"Weiter und Projekt erstellen",handoffNote:"Ihre Beratung wird dem Projekt hinzugefügt, damit unser Team sie prüfen kann.",loginPrompt:"Melden Sie sich an oder erstellen Sie ein Konto. Ihre KI-Beratung wird in das Projektformular übernommen.",projectTitle:"KI-Beratung – Immobilienrenovierung"});
+Object.assign(guestAiText.ro,{continueProject:"Continuă și creează un proiect",handoffNote:"Consultația va fi adăugată proiectului pentru ca echipa noastră să o poată analiza.",loginPrompt:"Autentificați-vă sau creați un cont pentru a continua. Consultația AI va fi transferată în formularul proiectului.",projectTitle:"Consultație AI – renovarea proprietății"});
 function guestAiLanguage(){return guestAiText[document.getElementById('language')?.value]||guestAiText.en}
 function applyGuestAiLanguage(){
  const t=guestAiLanguage();
@@ -511,6 +517,35 @@ function applyGuestAiLanguage(){
 }
 applyGuestAiLanguage();
 document.getElementById('language').addEventListener('change',applyGuestAiLanguage);
+
+function prepareAiProjectDraft(){
+ const transcript=guestAiHistory.map(item=>(item.role==='user'?'CLIENT':'YARD BUILD AI')+': '+item.content).join('\n\n');
+ return {title:guestAiLanguage().projectTitle,description:('Initial project brief prepared during the YARD BUILD AI consultation.\n\n'+transcript).slice(0,4900)};
+}
+function restorePendingAiProject(){
+ let draft;
+ try{draft=JSON.parse(sessionStorage.getItem('yb_pending_ai_project')||'null')}catch{}
+ if(!draft||signedInPanel.hidden||!document.getElementById('customerWorkspace')||activeCabinetMode==='expert')return;
+ document.getElementById('newProjectButton').click();
+ document.getElementById('requestTitle').value=draft.title||guestAiLanguage().projectTitle;
+ document.getElementById('requestDescription').value=draft.description||'';
+ if(guestAiFiles.length){
+  try{const transfer=new DataTransfer();guestAiFiles.slice(0,4).forEach(file=>transfer.items.add(file));document.getElementById('newRequestFiles').files=transfer.files}catch(error){console.warn('Could not transfer consultation photos',error)}
+ }
+ sessionStorage.removeItem('yb_pending_ai_project');
+ document.getElementById('newRequestForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+document.getElementById('guestAiCreateProject').addEventListener('click',()=>{
+ const draft=prepareAiProjectDraft();
+ sessionStorage.setItem('yb_pending_ai_project',JSON.stringify(draft));
+ if(signedInPanel.hidden){
+  document.getElementById('account').scrollIntoView({behavior:'smooth',block:'start'});
+  setAccountMessage(guestAiLanguage().loginPrompt);
+ }else{
+  restorePendingAiProject();
+ }
+});
+
 function addGuestAiBubble(role,text){
  const bubble=document.createElement('div');bubble.className='guest-ai-bubble '+role;
  const label=document.createElement('strong');label.textContent=role==='user'?guestAiLanguage().you:guestAiLanguage().assistant;
@@ -521,6 +556,7 @@ guestAiForm.addEventListener('submit',async event=>{
  event.preventDefault();
  const message=guestAiInput.value.trim();
  const files=[...guestAiPhotoInput.files].filter(file=>file.type.startsWith('image/'));
+ guestAiFiles=files.slice(0,4);
  if(!message&&!files.length){guestAiStatus.textContent=guestAiLanguage().empty;return}
  const form=new FormData();form.append('message',message||'Please review the attached property photos and tell me what you can observe.');form.append('history',JSON.stringify(guestAiHistory.slice(-8)));
  files.slice(0,4).forEach(file=>form.append('images',file,file.name));
@@ -534,6 +570,7 @@ guestAiForm.addEventListener('submit',async event=>{
   guestAiHistory.push({role:'user',content:message||'Please review the attached property photos.'},{role:'assistant',content:data.answer});
   if(guestAiHistory.length>8)guestAiHistory.splice(0,guestAiHistory.length-8);
   addGuestAiBubble('assistant',data.answer);guestAiStatus.textContent='';
+  document.getElementById('guestAiCreateProject').hidden=false;
   guestAiPhotoInput.value='';document.getElementById('guestAiPhotoCount').textContent='';document.getElementById('uploadPreview').innerHTML='';
  }catch(error){guestAiStatus.textContent=error.message;guestAiStatus.classList.add('error')}
  finally{send.disabled=false}
