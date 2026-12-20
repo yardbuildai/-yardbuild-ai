@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
 
   try {
     const result = await env.DB.prepare(
-      `SELECT r.id, r.title, r.description, r.status, r.created_at, r.updated_at,
+      `SELECT r.id, r.project_number, r.title, r.description, r.status, r.created_at, r.updated_at,
               c.email AS customer_email,
               (SELECT m.message FROM customer_request_messages m
                 WHERE m.request_id = r.id ORDER BY m.created_at DESC LIMIT 1) AS latest_message,
