@@ -72,3 +72,9 @@ footer{padding:18px 4px;color:#8392a0;text-align:center;font-size:10px;letter-sp
 .photo-error .photo-caption{display:none}
 .request-documents{margin-top:16px}
 @media(max-width:600px){.photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.request-photo{height:130px}}
+
+/* Project conversation participant colors: client orange, expert blue, administrator navy-gray. */
+.conversation-message.from-expert{margin-left:0;background:#e8f4ff;border-color:#c8e2f7}
+.conversation-message.from-admin,.conversation-message.from-system{margin-left:0;background:#edf2f7;border-color:#d7e0e9}
+.conversation-message.from-expert strong{color:#17639a}
+.conversation-message.from-admin strong{color:#173b59}
