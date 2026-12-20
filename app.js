@@ -179,7 +179,7 @@ async function openExpertRequest(id){
    }
    const row=document.createElement('div');row.className='request-document-row';
    const name=document.createElement('span');name.textContent=file.file_name||'Project attachment';
-   const state=document.createElement('small');state.textContent=tr('documentEncrypted');
+   const state=document.createElement('small');const uploader=String(file.uploaded_by_id||'');state.textContent=tr('documentEncrypted')+' · '+(uploader.startsWith('admin:')?'Admin':uploader.startsWith('expert:')?'Expert':'Client');
    row.append(name,state);card.append(row);documentList.append(card);
   });
   const messages=document.getElementById('expertRequestMessages');messages.replaceChildren();
@@ -191,12 +191,37 @@ async function openExpertRequest(id){
    const time=document.createElement('time');time.textContent=formatRequestDate(item.created_at);
    bubble.append(sender,body,time);messages.append(bubble);
   });
+  document.getElementById('expertProjectUploadForm').hidden=data.request.status==='closed';
+  document.getElementById('expertProjectFile').value='';
   document.getElementById('expertRequestEmpty').hidden=true;document.getElementById('expertRequestDetail').hidden=false;
  }catch(error){showExpertRequestsMessage(error.message||tr('loadFailed'),true)}
 }
 document.getElementById('clientModeButton').addEventListener('click',()=>setCabinetMode('client'));
 document.getElementById('expertModeButton').addEventListener('click',()=>setCabinetMode('expert'));
 document.getElementById('refreshExpertRequests').addEventListener('click',loadExpertRequests);
+
+document.getElementById('expertProjectUploadForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!activeExpertRequestId)return;
+ const form=event.currentTarget;
+ const input=document.getElementById('expertProjectFile');
+ const file=input.files&&input.files[0];
+ const button=form.querySelector('button[type="submit"]');
+ const message=document.getElementById('expertProjectUploadMessage');
+ if(!file)return;
+ if(file.size>10*1024*1024){message.textContent='File exceeds the 10 MB limit.';message.classList.add('error');return}
+ const body=new FormData();body.append('file',file,file.name);
+ button.disabled=true;message.textContent='Uploading and encrypting file…';message.classList.remove('error');
+ try{
+  const response=await fetch('/api/expert/requests/'+encodeURIComponent(activeExpertRequestId)+'/documents',{method:'POST',credentials:'same-origin',body});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not upload this file.');
+  input.value='';message.textContent='File uploaded to the project.';
+  await openExpertRequest(activeExpertRequestId);
+  document.getElementById('expertProjectUploadMessage').textContent='File uploaded to the project.';
+ }catch(error){message.textContent=error.message||'Could not upload this file.';message.classList.add('error')}
+ finally{button.disabled=false}
+});
+
 
 const showRequestsMessage=(message,isError=false)=>{requestsMessage.textContent=message;requestsMessage.classList.toggle('error',isError)};
 const statusKey=(status)=>status==='in_progress'?'statusInProgress':status==='waiting_customer'?'statusWaiting':status==='closed'?'statusClosed':'statusOpen';
@@ -256,7 +281,7 @@ async function openCustomerRequest(id){
    }
    const row=document.createElement('div');row.className='request-document-row';
    const name=document.createElement('span');name.textContent=file.file_name;
-   const state=document.createElement('small');state.textContent=tr('documentEncrypted');
+   const state=document.createElement('small');const uploader=String(file.uploaded_by_id||'');state.textContent=tr('documentEncrypted')+' · '+(uploader.startsWith('admin:')?'Admin':uploader.startsWith('expert:')?'Expert':'Client');
    const link=document.createElement('a');link.href='/api/requests/'+encodeURIComponent(id)+'/documents/'+encodeURIComponent(file.id);link.textContent=tr('documentDownload');link.setAttribute('download',file.file_name);
    row.append(name,state,link);card.append(row);documentList.append(card);
   });
