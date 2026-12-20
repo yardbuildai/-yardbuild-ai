@@ -19,7 +19,7 @@ export async function onRequestGet({ request, env }) {
   if (access.error) return access.error;
 
   const result = await env.DB.prepare(
-    `SELECT r.id, r.title, r.description, r.status, r.created_at, r.updated_at,
+    `SELECT r.id, r.project_number, r.title, r.description, r.status, r.created_at, r.updated_at,
             a.status AS assignment_status, a.assigned_at
        FROM expert_request_assignments a
        JOIN customer_requests r ON r.id = a.request_id
