@@ -19,7 +19,7 @@ Initial static website prototype for the YARD BUILD AI test environment.
 - Root directory: leave empty
 
 ## Important
-This is the first frontend prototype. The AI chat, secure photo upload, visitor sessions, customer registration, D1/R2 storage and admin portal are not connected yet. Do not collect real customer data until the backend, privacy notices, consent, access controls and retention rules are implemented and tested.
+The test site now includes customer registration, project workflows, private D1/R2 document storage and a public guest AI consultation interface. The AI endpoint requires the test Workers AI binding and D1 rate-limit migration described below. Do not use the test site for sensitive or production customer data until the full privacy, access-control and retention review is complete.
 Test environment deployment: `https://yardbuildai-test.pages.dev`
 
 
