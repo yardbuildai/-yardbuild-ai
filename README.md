@@ -21,3 +21,15 @@ Initial static website prototype for the YARD BUILD AI test environment.
 ## Important
 This is the first frontend prototype. The AI chat, secure photo upload, visitor sessions, customer registration, D1/R2 storage and admin portal are not connected yet. Do not collect real customer data until the backend, privacy notices, consent, access controls and retention rules are implemented and tested.
 Test environment deployment: `https://yardbuildai-test.pages.dev`
+
+
+## Guest AI consultant (test environment)
+- Public consultation is available on the landing page without account registration or project creation.
+- Visitors can chat with the AI consultant and attach up to four JPG, PNG or WEBP photos (5 MB each, 16 MB total).
+- Guest conversation history is kept in the current browser page only. Guest messages and photo bytes are not written to D1 or R2 and are not added to a customer project.
+- The API applies a per-IP request limit using a one-way IP hash and counters in D1.
+- The AI model is selected server-side through `AI_CHAT_MODEL`; default: `@cf/google/gemma-4-26b-a4b-it`.
+- Required Pages bindings for the **test** environment: D1 binding `DB`, Workers AI binding `AI`, and existing secret `AUTH_SECRET` (minimum 32 characters).
+- Apply migration `migrations/0010_guest_ai_limits.sql` to the **test D1 database** before testing the public AI endpoint.
+- In Cloudflare Pages: Settings → Bindings → Add → Workers AI; set variable name to `AI`, then redeploy the test branch. Pages Functions AI bindings are configured in the Cloudflare dashboard.
+- Do not configure the AI binding or run migrations against production as part of this test stage.
