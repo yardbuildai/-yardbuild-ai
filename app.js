@@ -186,14 +186,19 @@ async function openExpertRequest(id){
   });
   const messages=document.getElementById('expertRequestMessages');messages.replaceChildren();
   (data.messages||[]).forEach(item=>{
-   const bubble=document.createElement('article');bubble.className='message-bubble '+(item.sender_type==='customer'?'from-customer':'from-team');
+   const bubble=document.createElement('article');bubble.className='message-bubble '+messageBubbleClass(item.sender_type);
    const sender=document.createElement('span');sender.className='message-sender';
-   sender.textContent=item.sender_type==='customer'?tr('customerLabel'):item.sender_type==='system'?'System':'YARD BUILD AI';
+   sender.textContent=messageSenderLabel(item);
    const body=document.createElement('p');body.textContent=item.message;
    const time=document.createElement('time');time.textContent=formatRequestDate(item.created_at);
    bubble.append(sender,body,time);messages.append(bubble);
   });
-  document.getElementById('expertProjectUploadForm').hidden=data.request.status==='closed';
+  const projectClosed=data.request.status==='closed';
+  document.getElementById('expertProjectUploadForm').hidden=projectClosed;
+  document.getElementById('expertMessageForm').hidden=projectClosed;
+  document.getElementById('expertMessageInput').value='';
+  document.getElementById('expertMessageFeedback').textContent='';
+  document.getElementById('expertProjectUploadForm').hidden=projectClosed;
   document.getElementById('expertProjectFile').value='';
   document.getElementById('expertRequestEmpty').hidden=true;document.getElementById('expertRequestDetail').hidden=false;
  }catch(error){showExpertRequestsMessage(error.message||tr('loadFailed'),true)}
@@ -201,6 +206,20 @@ async function openExpertRequest(id){
 document.getElementById('clientModeButton').addEventListener('click',()=>setCabinetMode('client'));
 document.getElementById('expertModeButton').addEventListener('click',()=>setCabinetMode('expert'));
 document.getElementById('refreshExpertRequests').addEventListener('click',loadExpertRequests);
+
+document.getElementById('expertMessageForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(!activeExpertRequestId)return;
+ const input=document.getElementById('expertMessageInput');const message=input.value.trim();
+ const feedback=document.getElementById('expertMessageFeedback');
+ if(!message){feedback.textContent=tr('emptyMessage');feedback.classList.add('error');return}
+ const button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;feedback.textContent='';feedback.classList.remove('error');
+ try{
+  const response=await fetch('/api/expert/requests/'+encodeURIComponent(activeExpertRequestId)+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({message})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||tr('messageFailed'));
+  input.value='';await openExpertRequest(activeExpertRequestId);document.getElementById('expertMessageFeedback').textContent=tr('messageSent');
+ }catch(error){feedback.textContent=error.message||tr('messageFailed');feedback.classList.add('error')}
+ finally{button.disabled=false}
+});
 
 document.getElementById('expertProjectUploadForm').addEventListener('submit',async event=>{
  event.preventDefault();
@@ -231,6 +250,21 @@ function displayProjectNumber(item){
  return String(item?.project_number||'').trim();
 }
 const formatRequestDate=(value)=>{if(!value)return '';const date=new Date(value.replace(' ','T')+'Z');return Number.isNaN(date.getTime())?value:date.toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'})};
+const conversationRoleLabels={
+ en:{customer:'Client',expert:'Expert',admin:'Administrator',team:'Administrator',system:'YARD BUILD AI'},
+ ru:{customer:'Клиент',expert:'Эксперт',admin:'Администратор',team:'Администратор',system:'YARD BUILD AI'},
+ el:{customer:'Πελάτης',expert:'Ειδικός',admin:'Διαχειριστής',team:'Διαχειριστής',system:'YARD BUILD AI'},
+ de:{customer:'Kunde',expert:'Experte',admin:'Administrator',team:'Administrator',system:'YARD BUILD AI'},
+ ro:{customer:'Client',expert:'Expert',admin:'Administrator',team:'Administrator',system:'YARD BUILD AI'}
+};
+function messageBubbleClass(type){return type==='customer'?'from-customer':type==='expert'?'from-expert':type==='admin'||type==='team'?'from-admin':'from-system'}
+function messageSenderLabel(item){
+ const lang=(document.documentElement.lang||'en').toLowerCase();
+ const labels=conversationRoleLabels[lang]||conversationRoleLabels.en;
+ const type=String(item.sender_type||'system');
+ if(type==='expert'&&item.sender_name)return labels.expert+' · '+item.sender_name;
+ return labels[type]||labels.system;
+}
 function makeRequestCard(item){
  const button=document.createElement('button');button.type='button';button.className='request-card'+(item.id===activeRequestId?' active':'');
  const title=document.createElement('strong');title.textContent=item.title||'Project';
@@ -289,8 +323,8 @@ async function openCustomerRequest(id){
   });
   requestMessages.replaceChildren();
   (data.messages||[]).forEach(item=>{
-   const bubble=document.createElement('article');bubble.className='message-bubble '+(item.sender_type==='customer'?'from-customer':'from-team');
-   const sender=document.createElement('span');sender.className='message-sender';sender.textContent=item.sender_type==='customer'?tr('signedInAs'):item.sender_type==='system'?'System':'YARD BUILD AI';
+   const bubble=document.createElement('article');bubble.className='message-bubble '+messageBubbleClass(item.sender_type);
+   const sender=document.createElement('span');sender.className='message-sender';sender.textContent=messageSenderLabel(item);
    const body=document.createElement('p');body.textContent=item.message;
    const time=document.createElement('time');time.textContent=formatRequestDate(item.created_at);
    bubble.append(sender,body,time);requestMessages.append(bubble);
@@ -438,3 +472,9 @@ async function acceptPendingExpertInvitation(){
 }
 
 checkCustomerSession();
+
+Object.assign(translations.en,{expertReadOnlyNote:"Project files are view-only. Downloading customer files is not available."});
+Object.assign(translations.ru,{expertReadOnlyNote:"Файлы проекта доступны эксперту для просмотра. Скачивание клиентских файлов недоступно."});
+Object.assign(translations.el,{expertReadOnlyNote:"Τα αρχεία του έργου είναι μόνο για προβολή. Δεν είναι διαθέσιμη η λήψη αρχείων πελατών."});
+Object.assign(translations.de,{expertReadOnlyNote:"Projektdateien sind nur lesbar. Kundendateien können nicht heruntergeladen werden."});
+Object.assign(translations.ro,{expertReadOnlyNote:"Fișierele proiectului sunt doar pentru vizualizare. Descărcarea fișierelor clientului nu este disponibilă."});
