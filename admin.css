@@ -41,3 +41,24 @@ td{color:#273e52}
 .status-pill.invited{background:#fff4df;color:#8a5a10}
 footer{padding:18px 4px;color:#8392a0;text-align:center;font-size:10px;letter-spacing:.1em}
 @media(max-width:600px){.admin-shell{width:min(100% - 20px,1040px);padding-top:14px}.admin-header img{width:150px}.admin-card{padding:20px 16px}.workspace-heading,.registry-heading{align-items:flex-start}.workspace-heading{flex-direction:column}.registry-heading{flex-direction:column}.secondary-button{min-height:38px}th,td{padding:10px;font-size:12px}}
+
+.request-details{margin-top:22px;padding:22px;border:1px solid #dfe6ed;border-radius:10px;background:#fbfcfd}
+.request-detail-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.request-detail-heading h3{margin:0 0 6px;font-size:20px}
+.request-meta{margin:0;color:#6b7b89;font-size:12px}
+.request-description{white-space:pre-wrap;line-height:1.6;margin:18px 0}
+.request-assignment{padding:12px 14px;border-radius:7px;background:#eef4f8;color:#29475f;font-size:13px}
+.request-documents,.request-messages{margin-top:22px}
+.request-documents h3,.request-messages h3{font-size:16px;margin-bottom:12px}
+.document-link{display:inline-block;margin:0 12px 8px 0;padding:8px 11px;border:1px solid #d8e2ea;border-radius:7px;color:#245b83;font-size:12px;text-decoration:none;background:white}
+.message-list{display:grid;gap:10px}
+.conversation-message{max-width:85%;padding:12px 14px;border-radius:9px;background:#fff;border:1px solid #e3e9ef}
+.conversation-message.from-team{margin-left:auto;background:#fff5e9;border-color:#f5dfc2}
+.conversation-message strong{font-size:11px;color:#53697c}
+.conversation-message p{margin:7px 0;white-space:pre-wrap;line-height:1.5;font-size:13px}
+.conversation-message time{font-size:10px;color:#82909d}
+.reply-form{max-width:100%;margin-top:18px}
+.reply-form textarea{width:100%;padding:12px;border:1px solid #cbd6e0;border-radius:7px;font:inherit;resize:vertical}
+.request-open-button{padding:0;border:0;background:transparent;color:#174e77;text-align:left;font:700 13px inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.request-open-button:hover{color:#e56b12}
+@media(max-width:600px){.request-details{padding:16px}.request-detail-heading{flex-direction:column}.conversation-message{max-width:100%}}
