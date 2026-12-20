@@ -1,4 +1,5 @@
 import { currentAdmin, json } from "../_auth.js";
+import { ensureProjectNumbers } from "../../_project-numbers.js";
 
 const canManage = (admin) => ["super_admin", "admin"].includes(admin?.role);
 
@@ -7,6 +8,7 @@ export async function onRequestGet({ request, env }) {
   const admin = await currentAdmin(request, env);
   if (!admin) return json({ ok: false, authenticated: false }, 401);
   if (!canManage(admin)) return json({ ok: false, error: "Insufficient permissions" }, 403);
+  await ensureProjectNumbers(env.DB);
 
   try {
     const result = await env.DB.prepare(
