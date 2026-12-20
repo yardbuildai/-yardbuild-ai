@@ -379,6 +379,7 @@ document.getElementById('newRequestForm').addEventListener('submit',async event=
  const body=new FormData();
  body.append('title',document.getElementById('requestTitle').value.trim());
  body.append('description',document.getElementById('requestDescription').value.trim());
+ if(sessionStorage.getItem('yb_pending_ai_project'))body.append('guest_conversation_id',sessionStorage.getItem('yb_guest_ai_conversation_id')||'');
  files.forEach(file=>body.append('files',file,file.name));
  button.disabled=true;progress.hidden=false;progressBar.value=0;
  progressLabel.textContent=files.length?tr('requestUploading')+' 0%':tr('requestSubmitting');
