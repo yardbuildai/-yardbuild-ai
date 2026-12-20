@@ -18,12 +18,14 @@ function applyRoleAccess(role){
  const addExpertSection=document.getElementById('createExpertForm')?.closest('.registry');
  const projectSection=document.querySelector('.client-requests');
  const contentNotice=document.getElementById('contentManagerNotice');
+ const auditSection=document.getElementById('auditLogSection');
  if(adminManagement)adminManagement.hidden=role!=='super_admin';
  if(assignmentSection)assignmentSection.hidden=!canManageWork;
  if(expertRegistry)expertRegistry.hidden=!canManageWork;
  if(addExpertSection)addExpertSection.hidden=!canManageWork;
  if(projectSection)projectSection.hidden=!canSupport;
  if(contentNotice)contentNotice.hidden=role!=='content_manager';
+ if(auditSection)auditSection.hidden=!['super_admin','admin'].includes(role);
  const uploadForm=document.getElementById('adminProjectUploadForm');
  if(uploadForm)uploadForm.hidden=!canManageWork;
  const replyForm=document.getElementById('clientRequestReplyForm');
@@ -42,6 +44,7 @@ function showWorkspace(admin){
   loadExperts();
   loadAssignments();
  }
+ if(['super_admin','admin'].includes(admin.role))loadAuditLog();
  if(['super_admin','admin','support'].includes(admin.role))loadClientRequests();
 }
 function showLogin(){
@@ -234,11 +237,48 @@ async function loadAdministrators(){
   if(!body.childElementCount){const row=document.createElement('tr');const empty=document.createElement('td');empty.colSpan=4;empty.textContent='No administrators found.';row.append(empty);body.append(row)}
  }catch(error){body.replaceChildren();setMessage(message,error.message,true)}
 }
+
+async function loadAuditLog(){
+ const section=document.getElementById('auditLogSection');
+ const body=document.getElementById('auditLogTableBody');
+ const message=document.getElementById('auditLogMessage');
+ if(!section||section.hidden||!body)return;
+ body.replaceChildren();
+ const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=6;cell.textContent='Loading activity…';loading.append(cell);body.append(loading);
+ setMessage(message,'');
+ const params=new URLSearchParams({limit:'100'});
+ const actor=document.getElementById('auditActorFilter').value.trim();
+ const outcome=document.getElementById('auditOutcomeFilter').value;
+ if(actor)params.set('actor',actor);
+ if(outcome)params.set('outcome',outcome);
+ try{
+  const data=await readJson(await fetch('/api/admin/audit?'+params.toString(),{credentials:'same-origin',cache:'no-store'}));
+  body.replaceChildren();
+  const events=Array.isArray(data.events)?data.events:[];
+  if(!events.length){const row=document.createElement('tr');const empty=document.createElement('td');empty.colSpan=6;empty.textContent='No matching administrator activity found.';row.append(empty);body.append(row);return}
+  for(const item of events){
+   const row=document.createElement('tr');
+   const date=document.createElement('td');date.textContent=item.created_at||'—';
+   const email=document.createElement('td');email.textContent=item.actor_email||'System';
+   const role=document.createElement('td');role.textContent=item.actor_role||'—';
+   const action=document.createElement('td');action.textContent=item.action||'—';
+   const outcomeCell=document.createElement('td');const badge=document.createElement('span');badge.className='audit-outcome '+String(item.outcome||'').toLowerCase();badge.textContent=item.outcome||'unknown';outcomeCell.append(badge);
+   const details=document.createElement('td');details.className='audit-details';
+   if(item.metadata_json){
+    try{details.textContent=JSON.stringify(JSON.parse(item.metadata_json),null,2)}catch{details.textContent='Details unavailable'}
+   }else details.textContent='—';
+   row.append(date,email,role,action,outcomeCell,details);body.append(row);
+  }
+ }catch(error){body.replaceChildren();setMessage(message,error.message,true)}
+}
+
 async function updateAdministrator(email,changes){
  await readJson(await fetch('/api/admin/administrators/'+encodeURIComponent(email),{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(changes)}));
 }
 
 document.getElementById('refreshAdministrators').addEventListener('click',loadAdministrators);
+document.getElementById('refreshAuditLog').addEventListener('click',loadAuditLog);
+document.getElementById('applyAuditFilters').addEventListener('click',loadAuditLog);
 document.getElementById('createAdministratorForm').addEventListener('submit',async event=>{
  event.preventDefault();const form=event.currentTarget;const button=form.querySelector('button[type=\"submit\"]');const message=document.getElementById('createAdministratorMessage');
  button.disabled=true;setMessage(message,'');
