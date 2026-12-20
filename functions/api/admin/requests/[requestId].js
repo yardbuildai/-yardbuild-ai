@@ -27,6 +27,8 @@ export async function onRequestGet({ request, env, params }) {
     env.DB.prepare(
       `SELECT m.id,
               CASE WHEN m.sender_type = 'team' AND m.sender_id LIKE 'expert:%' THEN 'expert'
+                   WHEN m.sender_type = 'team' AND m.sender_id LIKE 'admin:%' THEN 'admin'
+                   WHEN m.sender_type = 'team' AND m.sender_id IS NULL THEN 'system'
                    WHEN m.sender_type = 'team' THEN 'admin' ELSE m.sender_type END AS sender_type,
               m.sender_id, m.message, m.created_at, e.full_name AS sender_name
          FROM customer_request_messages m
