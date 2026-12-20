@@ -88,9 +88,20 @@ async function showClientRequest(requestId){
   const docs=document.getElementById('clientRequestDocuments');docs.replaceChildren();
   const documents=Array.isArray(data.documents)?data.documents:[];
   if(!documents.length)docs.textContent='No attachments.';
+  const gallery=document.createElement('div');gallery.className='photo-gallery';
   for(const doc of documents){
-   const link=document.createElement('a');link.className='document-link';link.href='/api/admin/requests/'+encodeURIComponent(requestId)+'/documents/'+encodeURIComponent(doc.id);link.textContent=doc.file_name+' · '+Math.ceil((doc.file_size||0)/1024)+' KB';link.target='_blank';link.rel='noopener';docs.append(link);
+   const url='/api/admin/requests/'+encodeURIComponent(requestId)+'/documents/'+encodeURIComponent(doc.id);
+   if(String(doc.mime_type||'').startsWith('image/')){
+    const card=document.createElement('a');card.className='photo-card';card.href=url;card.target='_blank';card.rel='noopener';card.title='Open full-size image: '+doc.file_name;
+    const image=document.createElement('img');image.className='request-photo';image.src=url;image.alt=doc.file_name||'Client uploaded photo';image.loading='eager';image.decoding='async';
+    image.addEventListener('error',()=>{card.classList.add('photo-error');image.remove();const fallback=document.createElement('span');fallback.textContent='Preview unavailable — open photo';card.append(fallback)});
+    const caption=document.createElement('span');caption.className='photo-caption';caption.textContent=doc.file_name||'Photo';
+    card.append(image,caption);gallery.append(card);
+   }else{
+    const link=document.createElement('a');link.className='document-link';link.href=url;link.textContent=doc.file_name+' · '+Math.ceil((doc.file_size||0)/1024)+' KB';link.target='_blank';link.rel='noopener';docs.append(link);
+   }
   }
+  if(gallery.childElementCount)docs.prepend(gallery);
   const messages=document.getElementById('clientRequestMessages');messages.replaceChildren();
   for(const entry of (Array.isArray(data.messages)?data.messages:[])){
    const bubble=document.createElement('article');bubble.className='conversation-message '+(entry.sender_type==='team'?'from-team':'from-customer');
