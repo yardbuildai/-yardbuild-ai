@@ -25,10 +25,13 @@ export async function onRequestGet({ request, env, params }) {
 
   const [messages, documents, assignment] = await Promise.all([
     env.DB.prepare(
-      `SELECT m.id, m.sender_type, m.sender_id, m.message, m.created_at,
-              e.full_name AS sender_name
+      `SELECT m.id,
+              CASE WHEN m.sender_type = 'team' AND m.sender_id LIKE 'expert:%' THEN 'expert'
+                   WHEN m.sender_type = 'team' THEN 'admin' ELSE m.sender_type END AS sender_type,
+              m.sender_id, m.message, m.created_at, e.full_name AS sender_name
          FROM customer_request_messages m
-         LEFT JOIN experts e ON e.id = m.sender_id AND m.sender_type = 'expert'
+         LEFT JOIN experts e ON e.id = substr(m.sender_id, 8)
+              AND m.sender_type = 'team' AND m.sender_id LIKE 'expert:%'
         WHERE m.request_id = ? ORDER BY m.created_at ASC LIMIT 500`
     ).bind(requestId).all(),
     env.DB.prepare(
@@ -75,14 +78,14 @@ export async function onRequestPost({ request, env, params }) {
   const messageId = crypto.randomUUID();
   await env.DB.batch([
     env.DB.prepare(
-      "INSERT INTO customer_request_messages (id, request_id, sender_type, sender_id, message) VALUES (?, ?, 'admin', ?, ?)"
-    ).bind(messageId, requestId, admin.email, message),
+      "INSERT INTO customer_request_messages (id, request_id, sender_type, sender_id, message) VALUES (?, ?, 'team', ?, ?)"
+    ).bind(messageId, requestId, 'admin:' + admin.email, message),
     env.DB.prepare(
       "UPDATE customer_requests SET updated_at = datetime('now'), status = CASE WHEN status = 'open' THEN 'in_progress' ELSE status END WHERE id = ?"
     ).bind(requestId)
   ]);
   const created = await env.DB.prepare(
-    "SELECT id, sender_type, sender_id, message, created_at FROM customer_request_messages WHERE id = ?"
+    "SELECT id, 'admin' AS sender_type, sender_id, message, created_at FROM customer_request_messages WHERE id = ?"
   ).bind(messageId).first();
   await audit(env, admin, "client_request_message_sent", "success", { requestId, messageId });
   return json({ ok: true, message: created }, 201);
