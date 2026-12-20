@@ -129,7 +129,13 @@
                     </section>
                     <div class="messages-heading" data-i18n="conversationTitle">Conversation</div>
                     <div id="expertRequestMessages" class="request-messages"></div>
-                    <p class="expert-readonly-note" data-i18n="expertReadOnlyNote">This workspace is read-only. Customer files are not available for download.</p>
+                    <form id="expertMessageForm" class="new-message-form expert-message-form">
+                      <label for="expertMessageInput" data-i18n="messageLabel">Your message</label>
+                      <textarea id="expertMessageInput" rows="3" maxlength="5000" required></textarea>
+                      <button class="button button-orange" type="submit" data-i18n="sendMessage">Send message</button>
+                      <p id="expertMessageFeedback" class="account-message" role="status" aria-live="polite"></p>
+                    </form>
+                    <p class="expert-readonly-note" data-i18n="expertReadOnlyNote">Project files are view-only. Downloading customer files is not available.</p>
                   </article>
                 </div>
               </div>
