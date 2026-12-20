@@ -117,3 +117,24 @@ footer{padding:18px 4px;color:#8392a0;text-align:center;font-size:10px;letter-sp
 #expertsTableBody td:last-child{white-space:nowrap}
 #expertsTableBody td:last-child button{margin:2px 4px 2px 0}
 @media(max-width:600px){#expertProfileForm{grid-template-columns:1fr}.admin-form textarea,.admin-form select{font-size:16px}}
+
+
+/* Human-readable administrator audit log: keep raw metadata available only on demand. */
+.audit-details{min-width:250px;max-width:390px;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.audit-summary{font-size:12px;color:#273e52;font-weight:600}
+.audit-more,.audit-raw{margin-top:7px}
+.audit-more>summary,.audit-raw>summary{cursor:pointer;color:#245b83;font-size:11px;font-weight:700;list-style-position:inside}
+.audit-meta-list{display:grid;grid-template-columns:minmax(105px, .9fr) minmax(110px,1.1fr);gap:5px 10px;margin:9px 0;padding:10px;border-radius:7px;background:#f6f8fa}
+.audit-meta-list dt{font-size:10px;color:#64788a;font-weight:700}
+.audit-meta-list dd{margin:0;font-size:11px;color:#273e52;overflow-wrap:anywhere}
+.audit-raw{padding:7px 9px;border:1px solid #e3e9ef;border-radius:6px;background:#fbfcfd}
+.audit-raw pre{max-width:100%;max-height:180px;overflow:auto;margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;color:#667789}
+.audit-action-title{font-size:12px;font-weight:700;color:#173b59}
+.audit-action-subtitle{margin-top:3px;font-size:10px;color:#718293;overflow-wrap:anywhere}
+.audit-empty{font-size:11px;color:#81909d}
+.audit-outcome{display:inline-block;padding:5px 8px;border-radius:999px;background:#edf2f6}
+.audit-outcome.success{background:#e8f5ed;color:#21643b}
+.audit-outcome.denied{background:#fff0ef;color:#b42318}
+.audit-outcome.error{background:#fff4df;color:#89520d}
+#auditLogTableBody td{vertical-align:top}
+@media(max-width:700px){.audit-details{min-width:220px}.audit-meta-list{grid-template-columns:1fr;gap:3px}.audit-meta-list dd{margin-bottom:5px}}
