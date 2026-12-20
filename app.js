@@ -44,7 +44,15 @@ function setLanguage(lang){const dict=translations[lang]||translations.en;docume
 const saved=localStorage.getItem('yb-language');const browser=(navigator.language||'en').slice(0,2);setLanguage(saved|| (translations[browser]?browser:'en'));languageSelect.addEventListener('change',e=>setLanguage(e.target.value));
 document.getElementById('year').textContent=new Date().getFullYear();
 document.getElementById('menuToggle').addEventListener('click',()=>{const nav=document.querySelector('.main-nav');const open=nav.classList.toggle('open');document.getElementById('menuToggle').setAttribute('aria-expanded',String(open));document.getElementById('menuToggle').setAttribute('aria-label',open?'Close menu':'Open menu')});
-document.getElementById('propertyPhotos').addEventListener('change',e=>{const box=document.getElementById('uploadPreview');box.innerHTML='';[...e.target.files].slice(0,8).forEach(file=>{if(!file.type.startsWith('image/'))return;const img=document.createElement('img');img.alt=file.name;img.src=URL.createObjectURL(file);box.appendChild(img)});if(e.target.files.length>8)box.insertAdjacentHTML('beforeend','<small>Showing first 8 photos</small>')});
+document.getElementById('propertyPhotos').addEventListener('change',e=>{
+ const files=[...e.target.files].filter(file=>file.type.startsWith('image/'));
+ const box=document.getElementById('uploadPreview');box.innerHTML='';
+ files.slice(0,8).forEach(file=>{const img=document.createElement('img');img.alt=file.name;img.src=URL.createObjectURL(file);box.appendChild(img)});
+ if(files.length>8)box.insertAdjacentHTML('beforeend','<small>Showing first 8 photos</small>');
+ const count=document.getElementById('guestAiPhotoCount');
+ if(count)count.textContent=files.length?files.length+' photo(s) selected':'';
+ if(files.length){document.getElementById('ai').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('guestAiInput').focus({preventScroll:true});}
+});
 
 const requestCodeForm=document.getElementById('requestCodeForm');
 const verifyCodeForm=document.getElementById('verifyCodeForm');
@@ -478,3 +486,55 @@ async function acceptPendingExpertInvitation(){
 }
 
 checkCustomerSession();
+
+
+// Public AI consultation for visitors. The conversation exists only in this browser session
+// until the visitor chooses to create a project; it is not mixed with project correspondence.
+const guestAiForm=document.getElementById('guestAiForm');
+const guestAiInput=document.getElementById('guestAiInput');
+const guestAiMessages=document.getElementById('guestAiMessages');
+const guestAiStatus=document.getElementById('guestAiStatus');
+const guestAiPhotoInput=document.getElementById('propertyPhotos');
+const guestAiHistory=[];
+const guestAiText={
+ en:{guest:"You can talk to the AI consultant and share photos without creating a project or registering.",title:"YARD BUILD AI Consultant",guestBadge:"Guest consultation · No registration",welcome:"Hello! Tell me what you would like to repair or improve. You can also attach photos of the property.",placeholder:"Describe the property and what you would like help with...",addPhotos:"Add property photos",send:"Ask AI consultant",privacy:"This is a preliminary AI consultation, not a technical inspection. Your guest chat and photos are not saved as a project.",you:"You",assistant:"YARD BUILD AI",working:"The AI consultant is reviewing your message...",empty:"Please write a message or attach a photo."},
+ ru:{guest:"Вы можете пообщаться с AI-консультантом и отправить фотографии без регистрации и создания проекта.",title:"AI-консультант YARD BUILD AI",guestBadge:"Гостевая консультация · Без регистрации",welcome:"Здравствуйте! Расскажите, что вы хотите отремонтировать или улучшить. Можно также прикрепить фотографии объекта.",placeholder:"Опишите объект и расскажите, с чем нужна помощь...",addPhotos:"Добавить фотографии объекта",send:"Спросить AI-консультанта",privacy:"Это предварительная консультация ИИ, а не техническое обследование. Гостевая переписка и фотографии не сохраняются как проект.",you:"Вы",assistant:"YARD BUILD AI",working:"AI-консультант анализирует сообщение...",empty:"Напишите сообщение или прикрепите фотографию."},
+ el:{guest:"Μπορείτε να συνομιλήσετε με τον σύμβουλο AI και να στείλετε φωτογραφίες χωρίς εγγραφή ή δημιουργία έργου.",title:"Σύμβουλος AI YARD BUILD AI",guestBadge:"Επισκέπτης · Χωρίς εγγραφή",welcome:"Γεια σας! Πείτε μας τι θέλετε να επισκευάσετε ή να βελτιώσετε. Μπορείτε επίσης να επισυνάψετε φωτογραφίες.",placeholder:"Περιγράψτε το ακίνητο και τι βοήθεια χρειάζεστε...",addPhotos:"Προσθήκη φωτογραφιών",send:"Ρωτήστε τον σύμβουλο AI",privacy:"Πρόκειται για προκαταρκτική συμβουλή AI, όχι τεχνική επιθεώρηση. Η συνομιλία και οι φωτογραφίες επισκέπτη δεν αποθηκεύονται ως έργο.",you:"Εσείς",assistant:"YARD BUILD AI",working:"Ο σύμβουλος AI εξετάζει το μήνυμά σας...",empty:"Γράψτε ένα μήνυμα ή επισυνάψτε μια φωτογραφία."},
+ de:{guest:"Sie können mit dem KI-Berater chatten und Fotos senden, ohne sich zu registrieren oder ein Projekt anzulegen.",title:"YARD BUILD AI-Berater",guestBadge:"Gastberatung · Keine Registrierung",welcome:"Hallo! Beschreiben Sie, was Sie reparieren oder verbessern möchten. Sie können auch Fotos der Immobilie anhängen.",placeholder:"Beschreiben Sie die Immobilie und wobei Sie Hilfe benötigen...",addPhotos:"Objektfotos hinzufügen",send:"KI-Berater fragen",privacy:"Dies ist eine vorläufige KI-Beratung, keine technische Inspektion. Gastchat und Fotos werden nicht als Projekt gespeichert.",you:"Sie",assistant:"YARD BUILD AI",working:"Der KI-Berater prüft Ihre Nachricht...",empty:"Bitte schreiben Sie eine Nachricht oder fügen Sie ein Foto hinzu."},
+ ro:{guest:"Puteți discuta cu consultantul AI și trimite fotografii fără înregistrare sau crearea unui proiect.",title:"Consultant AI YARD BUILD AI",guestBadge:"Consultație pentru vizitatori · Fără înregistrare",welcome:"Bună ziua! Spuneți-ne ce doriți să reparați sau să îmbunătățiți. Puteți atașa și fotografii ale proprietății.",placeholder:"Descrieți proprietatea și cu ce aveți nevoie de ajutor...",addPhotos:"Adăugați fotografii",send:"Întrebați consultantul AI",privacy:"Aceasta este o consultație AI preliminară, nu o inspecție tehnică. Conversația și fotografiile vizitatorului nu sunt salvate ca proiect.",you:"Dumneavoastră",assistant:"YARD BUILD AI",working:"Consultantul AI analizează mesajul...",empty:"Scrieți un mesaj sau atașați o fotografie."}
+};
+function guestAiLanguage(){return guestAiText[document.getElementById('language')?.value]||guestAiText.en}
+function applyGuestAiLanguage(){
+ const t=guestAiLanguage();
+ document.querySelectorAll('[data-ai-copy]').forEach(el=>{const k=el.dataset.aiCopy;if(t[k])el.textContent=t[k]});
+ if(guestAiInput)guestAiInput.placeholder=t.placeholder;
+}
+applyGuestAiLanguage();
+document.getElementById('language').addEventListener('change',applyGuestAiLanguage);
+function addGuestAiBubble(role,text){
+ const bubble=document.createElement('div');bubble.className='guest-ai-bubble '+role;
+ const label=document.createElement('strong');label.textContent=role==='user'?guestAiLanguage().you:guestAiLanguage().assistant;
+ const body=document.createElement('p');body.textContent=text;
+ bubble.append(label,body);guestAiMessages.appendChild(bubble);guestAiMessages.scrollTop=guestAiMessages.scrollHeight;
+}
+guestAiForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const message=guestAiInput.value.trim();
+ const files=[...guestAiPhotoInput.files].filter(file=>file.type.startsWith('image/'));
+ if(!message&&!files.length){guestAiStatus.textContent=guestAiLanguage().empty;return}
+ const form=new FormData();form.append('message',message||'Please review the attached property photos and tell me what you can observe.');form.append('history',JSON.stringify(guestAiHistory.slice(-8)));
+ files.slice(0,4).forEach(file=>form.append('images',file,file.name));
+ addGuestAiBubble('user',message||'Please review the attached property photos.');
+ guestAiInput.value='';guestAiStatus.textContent=guestAiLanguage().working;
+ const send=document.getElementById('guestAiSend');send.disabled=true;
+ try{
+  const response=await fetch('/api/ai/consult',{method:'POST',body:form,credentials:'same-origin'});
+  const data=await response.json();
+  if(!response.ok||!data.ok)throw new Error(data.error||'AI consultation is temporarily unavailable.');
+  guestAiHistory.push({role:'user',content:message||'Please review the attached property photos.'},{role:'assistant',content:data.answer});
+  if(guestAiHistory.length>8)guestAiHistory.splice(0,guestAiHistory.length-8);
+  addGuestAiBubble('assistant',data.answer);guestAiStatus.textContent='';
+  guestAiPhotoInput.value='';document.getElementById('guestAiPhotoCount').textContent='';document.getElementById('uploadPreview').innerHTML='';
+ }catch(error){guestAiStatus.textContent=error.message;guestAiStatus.classList.add('error')}
+ finally{send.disabled=false}
+});
