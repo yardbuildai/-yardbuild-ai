@@ -203,3 +203,12 @@
 .message-bubble.from-admin .message-sender{color:#173b59}
 .message-bubble.from-system .message-sender{color:#526174}
 .expert-message-form{margin-top:14px}
+
+/* Conversation window: newest messages shown by default; scroll up for history. */
+.request-messages{
+  max-height:320px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scroll-behavior:smooth;
+  scrollbar-gutter:stable;
+}
