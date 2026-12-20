@@ -18,12 +18,16 @@ UPDATE customer_requests
 
 export async function ensureProjectNumbers(db) {
   const result = await db.prepare(
-    `SELECT COUNT(*) AS missing
+    `SELECT COUNT(*) AS invalid
        FROM customer_requests
-      WHERE project_number IS NULL OR TRIM(project_number) = ''`
+      WHERE COALESCE(TRIM(project_number), '') NOT GLOB
+            'YB-[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]'`
   ).first();
 
-  if (!Number(result?.missing)) return;
+  // Repair legacy YB-OLD-* identifiers as well as blank numbers. The previous
+  // check only looked for NULL/empty values, so legacy identifiers were left
+  // untouched even though the backfill SQL was already deployed.
+  if (!Number(result?.invalid)) return;
 
   // Backfill every request in chronological creation order, not just the
   // currently signed-in customer's projects. This produces one global
