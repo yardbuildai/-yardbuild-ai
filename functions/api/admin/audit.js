@@ -20,7 +20,7 @@ export async function onRequestGet({ request, env }) {
 
   const conditions = [];
   const values = [];
-  if (actor) { conditions.push("LOWER(COALESCE(actor_email, '')) LIKE ?"); values.push("%" + actor.replace(/[\\%_]/g, "\\$&") + "%"); }
+  if (actor) { conditions.push("LOWER(COALESCE(actor_email, '')) = ?"); values.push(actor); }
   if (action) { conditions.push("action = ?"); values.push(action); }
   if (outcome) { conditions.push("outcome = ?"); values.push(outcome); }
 
