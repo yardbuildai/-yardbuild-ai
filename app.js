@@ -76,6 +76,7 @@ const accountRoleBar=document.getElementById('accountRoleBar');
 let accountRoles=['client'];
 let activeCabinetMode='client';
 let activeExpertRequestId=null;
+const expertAttachmentPreviewUrls=new Set();
 const expertRequestsList=document.getElementById('expertRequestsList');
 const expertRequestsMessage=document.getElementById('expertRequestsMessage');
 function setCabinetMode(mode){
@@ -152,6 +153,35 @@ async function openExpertRequest(id){
   document.getElementById('expertDetailTitle').textContent=(displayProjectNumber(data.request)?displayProjectNumber(data.request)+' · ':'')+data.request.title;
   document.getElementById('expertDetailDescription').textContent=data.request.description;
   const status=document.getElementById('expertDetailStatus');status.textContent=tr(statusKey(data.request.status));status.className='request-status '+data.request.status;
+  const documentList=document.getElementById('expertRequestDocuments');
+  documentList.replaceChildren();
+  expertAttachmentPreviewUrls.forEach(url=>URL.revokeObjectURL(url));
+  expertAttachmentPreviewUrls.clear();
+  const attachedFiles=Array.isArray(data.documents)?data.documents:[];
+  if(!attachedFiles.length){
+   const empty=document.createElement('p');empty.className='request-empty';empty.textContent=tr('documentsEmpty');documentList.append(empty);
+  }
+  attachedFiles.forEach(file=>{
+   const card=document.createElement('article');card.className='request-document-card';
+   if(String(file.mime_type||'').startsWith('image/')){
+    const preview=document.createElement('div');preview.className='request-document-preview';
+    const loading=document.createElement('span');loading.className='request-preview-loading';loading.textContent=tr('photoPreview');preview.append(loading);card.append(preview);
+    fetch('/api/expert/requests/'+encodeURIComponent(id)+'/documents/'+encodeURIComponent(file.id),{credentials:'same-origin',cache:'no-store'})
+     .then(response=>{if(!response.ok)throw new Error('preview');return response.blob()})
+     .then(blob=>{
+      if(!documentList.contains(card))return;
+      const url=URL.createObjectURL(blob);expertAttachmentPreviewUrls.add(url);
+      const img=document.createElement('img');img.src=url;img.alt=file.file_name||'Project photo';img.loading='lazy';img.draggable=false;
+      img.addEventListener('contextmenu',event=>event.preventDefault());
+      preview.replaceChildren(img);
+     })
+     .catch(()=>{if(documentList.contains(card)){loading.textContent=tr('previewUnavailable');loading.classList.add('error')}});
+   }
+   const row=document.createElement('div');row.className='request-document-row';
+   const name=document.createElement('span');name.textContent=file.file_name||'Project attachment';
+   const state=document.createElement('small');state.textContent=tr('documentEncrypted');
+   row.append(name,state);card.append(row);documentList.append(card);
+  });
   const messages=document.getElementById('expertRequestMessages');messages.replaceChildren();
   (data.messages||[]).forEach(item=>{
    const bubble=document.createElement('article');bubble.className='message-bubble '+(item.sender_type==='customer'?'from-customer':'from-team');
