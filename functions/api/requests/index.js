@@ -1,4 +1,5 @@
 import { currentCustomer, json, sameOrigin } from "../auth/_auth.js";
+import { ensureProjectNumbers, renumberAllProjectsSql } from "../_project-numbers.js";
 import { detectAllowedType, encryptDocument, MAX_FILE_SIZE, safeFileName } from "./_documents.js";
 
 const MAX_FILES = 10;
@@ -8,6 +9,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Request service is temporarily unavailable" }, 503);
   const customer = await currentCustomer(request, env);
   if (!customer) return json({ ok: false, authenticated: false }, 401);
+  await ensureProjectNumbers(env.DB);
 
   const result = await env.DB.prepare(
     `SELECT id, project_number, title, description, status, created_at, updated_at, closed_at
@@ -74,24 +76,6 @@ export async function onRequestPost({ request, env }) {
     validated.push({ file, bytes, mimeType, fileName: safeFileName(file.name) });
   }
 
-  // Allocate a unique, sequential project number atomically for this year.
-  const projectYear = String(new Date().getUTCFullYear());
-  let sequence;
-  try {
-    sequence = await env.DB.prepare(
-      `INSERT INTO project_number_sequences (year, next_number)
-       VALUES (?, 1)
-       ON CONFLICT(year) DO UPDATE SET
-         next_number = project_number_sequences.next_number + 1,
-         updated_at = datetime('now')
-       RETURNING next_number`
-    ).bind(projectYear).first();
-  } catch {
-    return json({ ok: false, error: "Could not allocate a project number. Please retry." }, 500);
-  }
-  if (!sequence?.next_number) return json({ ok: false, error: "Could not allocate a project number. Please retry." }, 500);
-  const projectNumber = `YB-${projectYear}-${String(sequence.next_number).padStart(4, "0")}`;
-
   const requestId = crypto.randomUUID();
   const storedKeys = [];
   const documents = [];
@@ -116,8 +100,8 @@ export async function onRequestPost({ request, env }) {
 
     const statements = [
       env.DB.prepare(
-        "INSERT INTO customer_requests (id, customer_id, title, description, project_number) VALUES (?, ?, ?, ?, ?)"
-      ).bind(requestId, customer.id, title, description, projectNumber),
+        "INSERT INTO customer_requests (id, customer_id, title, description) VALUES (?, ?, ?, ?)"
+      ).bind(requestId, customer.id, title, description),
       env.DB.prepare(
         "INSERT INTO customer_request_messages (id, request_id, sender_type, sender_id, message) VALUES (?, ?, 'customer', ?, ?)"
       ).bind(crypto.randomUUID(), requestId, customer.id, description)
@@ -127,6 +111,9 @@ export async function onRequestPost({ request, env }) {
         "INSERT INTO customer_request_documents (id, request_id, uploaded_by_type, uploaded_by_id, file_name, mime_type, file_size, storage_key, encryption_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
       ).bind(doc.id, doc.request_id, doc.uploaded_by_type, doc.uploaded_by_id, doc.file_name, doc.mime_type, doc.file_size, doc.storage_key, doc.encryption_status));
     }
+    // Renumber all projects in the same D1 batch as creation so numbering is
+    // always chronological and there are no gaps from failed submissions.
+    statements.push(env.DB.prepare(renumberAllProjectsSql));
     await env.DB.batch(statements);
 
     const created = await env.DB.prepare(
