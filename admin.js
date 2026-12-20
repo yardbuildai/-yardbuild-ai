@@ -10,11 +10,13 @@ const codeNotice=document.getElementById('codeNotice');
 const setMessage=(node,message,isError=false)=>{node.textContent=message;node.classList.toggle('error',isError)};
 async function readJson(response){let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||'The request could not be completed.');return data}
 function showWorkspace(admin){
+ window.currentAdminRole=admin.role;
  requestCodeForm.hidden=true;verifyCodeForm.hidden=true;adminWorkspace.hidden=false;
  document.getElementById('adminIntro').hidden=true;
  document.getElementById('adminIdentity').textContent=admin.email;
  document.getElementById('adminRole').textContent='Role: '+admin.role;
  setMessage(adminMessage,'');
+ loadAdministrators();
  loadExperts();
  loadAssignments();
  loadClientRequests();
@@ -171,6 +173,55 @@ async function loadExperts(){
   }
  }catch(error){tableBody.replaceChildren();setMessage(registryMessage,error.message,true)}
 }
+
+async function loadAdministrators(){
+ const section=document.getElementById('administratorManagement');
+ const body=document.getElementById('administratorsTableBody');
+ if(!section||!body)return;
+ section.hidden=window.currentAdminRole!=='super_admin';
+ if(section.hidden)return;
+ body.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=4;cell.textContent='Loading administrators…';loading.append(cell);body.append(loading);
+ const message=document.getElementById('administratorsMessage');setMessage(message,'');
+ try{
+  const data=await readJson(await fetch('/api/admin/administrators',{credentials:'same-origin',cache:'no-store'}));
+  body.replaceChildren();
+  for(const item of (Array.isArray(data.administrators)?data.administrators:[])){
+   const row=document.createElement('tr');
+   const email=document.createElement('td');email.textContent=item.email;
+   const roleCell=document.createElement('td');
+   if(item.email.toLowerCase()===document.getElementById('adminIdentity').textContent.toLowerCase()){
+    roleCell.textContent=item.role+' (you)';
+   }else{
+    const role=document.createElement('select');role.className='admin-inline-select';
+    [['admin','Administrator'],['support','Support'],['content_manager','Content manager']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;role.append(option)});
+    role.value=item.role==='super_admin'?'admin':item.role;
+    role.disabled=item.status==='revoked';
+    role.addEventListener('change',async()=>{try{await updateAdministrator(item.email,{role:role.value});setMessage(message,'Administrator role updated.');await loadAdministrators()}catch(error){setMessage(message,error.message,true);role.value=item.role}});
+    roleCell.append(role);
+   }
+   const status=document.createElement('td');const pill=document.createElement('span');pill.className='status-pill '+item.status;pill.textContent=item.status;status.append(pill);
+   const actions=document.createElement('td');
+   if(item.email.toLowerCase()!==document.getElementById('adminIdentity').textContent.toLowerCase()){
+    const button=document.createElement('button');button.type='button';button.className='secondary-button';button.textContent=item.status==='revoked'?'Restore access':item.status==='active'?'Revoke access':'Activate';
+    button.addEventListener('click',async()=>{button.disabled=true;try{await updateAdministrator(item.email,{status:item.status==='revoked'?'pending':item.status==='active'?'revoked':'active'});setMessage(message,item.status==='active'?'Administrator access revoked.':'Administrator status updated.');await loadAdministrators()}catch(error){setMessage(message,error.message,true);button.disabled=false}});
+    actions.append(button);
+   }else{actions.textContent='Protected'}
+   row.append(email,roleCell,status,actions);body.append(row);
+  }
+  if(!body.childElementCount){const row=document.createElement('tr');const empty=document.createElement('td');empty.colSpan=4;empty.textContent='No administrators found.';row.append(empty);body.append(row)}
+ }catch(error){body.replaceChildren();setMessage(message,error.message,true)}
+}
+async function updateAdministrator(email,changes){
+ await readJson(await fetch('/api/admin/administrators/'+encodeURIComponent(email),{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(changes)}));
+}
+
+document.getElementById('refreshAdministrators').addEventListener('click',loadAdministrators);
+document.getElementById('createAdministratorForm').addEventListener('submit',async event=>{
+ event.preventDefault();const form=event.currentTarget;const button=form.querySelector('button[type=\"submit\"]');const message=document.getElementById('createAdministratorMessage');
+ button.disabled=true;setMessage(message,'');
+ try{const data=await readJson(await fetch('/api/admin/administrators',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:document.getElementById('newAdminEmail').value.trim(),role:document.getElementById('newAdminRole').value})}));setMessage(message,data.message||'Administrator added.');form.reset();await loadAdministrators()}
+ catch(error){setMessage(message,error.message,true)}finally{button.disabled=false}
+});
 requestCodeForm.addEventListener('submit',async event=>{
  event.preventDefault();setMessage(adminMessage,'');
  const button=requestCodeForm.querySelector('button[type="submit"]');button.disabled=true;
