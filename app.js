@@ -574,7 +574,10 @@ async function restoreGuestAiConversation(){
   (data.messages||[]).forEach(item=>addGuestAiBubble(item.role,item.message));
   if((data.messages||[]).length)document.getElementById('guestAiCreateProject').hidden=false;
   const photoCount=(data.documents||[]).length;
-  if(photoCount){const count=document.getElementById('guestAiPhotoCount');if(count)count.textContent=photoCount+' previously saved photo(s)';}
+  if(photoCount){
+   const count=document.getElementById('guestAiPhotoCount');if(count)count.textContent=photoCount+' previously saved photo(s)';
+   addGuestAiPhotoGallery(data.documents);
+  }
  }catch(error){console.warn('Could not restore guest AI consultation',error)}
 }
 restoreGuestAiConversation();
@@ -584,6 +587,20 @@ function addGuestAiBubble(role,text){
  const label=document.createElement('strong');label.textContent=role==='user'?guestAiLanguage().you:guestAiLanguage().assistant;
  const body=document.createElement('p');body.textContent=text;
  bubble.append(label,body);guestAiMessages.appendChild(bubble);guestAiMessages.scrollTop=guestAiMessages.scrollHeight;
+ return bubble;
+}
+function addGuestAiPhotoGallery(documents, target=guestAiMessages){
+ const photos=(documents||[]).filter(photo=>photo&&(photo.url||photo.previewUrl)&&/^image\\/(jpeg|png|webp)$/.test(photo.mime_type||photo.type||''));
+ if(!photos.length)return null;
+ const gallery=document.createElement('div');gallery.className='guest-ai-photo-gallery';gallery.setAttribute('aria-label','Attached property photos');
+ photos.forEach(photo=>{
+  const figure=document.createElement('figure');figure.className='guest-ai-photo-card';
+  const image=document.createElement('img');image.src=photo.url||photo.previewUrl;image.alt=photo.file_name||photo.name||'Uploaded property photo';image.loading='lazy';
+  const caption=document.createElement('figcaption');caption.textContent=photo.file_name||photo.name||'Property photo';
+  figure.append(image,caption);gallery.appendChild(figure);
+ });
+ target.appendChild(gallery);guestAiMessages.scrollTop=guestAiMessages.scrollHeight;
+ return gallery;
 }
 guestAiForm.addEventListener('submit',async event=>{
  event.preventDefault();
@@ -594,6 +611,7 @@ guestAiForm.addEventListener('submit',async event=>{
  const form=new FormData();form.append('message',message||'Please review the attached property photos and tell me what you can observe.');form.append('history',JSON.stringify(guestAiHistory.slice(-8)));form.append('conversation_id',guestAiConversationId);form.append('language',document.getElementById('language')?.value||'en');
  files.slice(0,4).forEach(file=>form.append('images',file,file.name));
  addGuestAiBubble('user',message||'Please review the attached property photos.');
+ const localPhotoGallery=files.length?addGuestAiPhotoGallery(files.slice(0,4).map(file=>({name:file.name,type:file.type,previewUrl:URL.createObjectURL(file)}))):null;
  guestAiInput.value='';guestAiStatus.textContent=guestAiLanguage().working;
  const send=document.getElementById('guestAiSend');send.disabled=true;
  try{
@@ -603,6 +621,10 @@ guestAiForm.addEventListener('submit',async event=>{
   guestAiHistory.push({role:'user',content:message||'Please review the attached property photos.'},{role:'assistant',content:data.answer});
   if(guestAiHistory.length>8)guestAiHistory.splice(0,guestAiHistory.length-8);
   addGuestAiBubble('assistant',data.answer);guestAiStatus.textContent='';
+  if(localPhotoGallery&&Array.isArray(data.documents)){
+   localPhotoGallery.replaceWith(addGuestAiPhotoGallery(data.documents)||localPhotoGallery);
+   localPhotoGallery.querySelectorAll('img').forEach(image=>{if(image.src.startsWith('blob:'))URL.revokeObjectURL(image.src)});
+  }
   document.getElementById('guestAiCreateProject').hidden=false;
   guestAiPhotoInput.value='';document.getElementById('guestAiPhotoCount').textContent='';document.getElementById('uploadPreview').innerHTML='';
  }catch(error){guestAiStatus.textContent=error.message;guestAiStatus.classList.add('error')}
