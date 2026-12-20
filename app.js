@@ -174,8 +174,8 @@ function displayProjectNumber(item){
  const stored=String(item?.project_number||'').trim();
  if(stored)return stored;
  const id=String(item?.id||'').replace(/[^a-f0-9]/gi,'').slice(0,8).toUpperCase();
- const date=new Date(String(item?.created_at||'').replace(' ','T')+'Z');
- const year=Number.isNaN(date.getTime())?new Date().getUTCFullYear():date.getUTCFullYear();
+ const match=String(item?.created_at||'').match(/^(\d{4})/);
+ const year=match?match[1]:new Date().getUTCFullYear();
  return id?'YB-'+year+'-L-'+id:'';
 }
 const formatRequestDate=(value)=>{if(!value)return '';const date=new Date(value.replace(' ','T')+'Z');return Number.isNaN(date.getTime())?value:date.toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'})};
