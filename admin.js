@@ -300,6 +300,84 @@ async function loadAdministrators(){
  }catch(error){body.replaceChildren();setMessage(message,error.message,true)}
 }
 
+function auditRoleLabel(value){
+ const labels={super_admin:"Super administrator / Суперадминистратор",admin:"Administrator / Администратор",support:"Support / Поддержка",content_manager:"Content manager / Контент-менеджер",customer:"Client / Клиент",expert:"Expert / Эксперт"};
+ return labels[String(value||"").toLowerCase()]||String(value||"—").replaceAll("_"," ");
+}
+function auditStatusLabel(value){
+ const labels={active:"Active / Активен",pending:"Pending / Ожидает активации",revoked:"Revoked / Доступ отозван",success:"Successful / Успешно",denied:"Denied / Отклонено",error:"Error / Ошибка"};
+ return labels[String(value||"").toLowerCase()]||String(value||"—").replaceAll("_"," ");
+}
+function auditActionLabel(action){
+ const labels={
+  admin_login:["Administrator signed in","Вход администратора"],
+  admin_otp_requested:["Sign-in code requested","Запрошен код входа"],
+  admin_otp_verify:["Sign-in code verification","Проверка кода входа"],
+  admin_otp_send:["Sign-in code email","Отправка кода входа"],
+  administrator_created:["Administrator added","Добавлен администратор"],
+  administrator_updated:["Administrator access changed","Изменены права администратора"],
+  expert_created:["Expert profile created","Создан профиль эксперта"],
+  expert_invited:["Expert invitation sent","Отправлено приглашение эксперту"],
+  invitation_accepted:["Expert invitation accepted","Эксперт принял приглашение"],
+  expert_approved:["Expert approved","Эксперт подтверждён"],
+  project_assigned:["Project assigned to expert","Проект назначен эксперту"],
+  client_request_reply:["Reply sent to client","Отправлен ответ клиенту"],
+  admin_project_document_uploaded:["Project document uploaded","В проект загружен документ"]
+ };
+ const pair=labels[String(action||"")];
+ return pair||[String(action||"Unknown action").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()),"Техническое событие"];
+}
+function auditMetadataLabel(key){
+ const labels={email:"Administrator / Администратор",previousRole:"Previous role / Прежняя роль",role:"New role / Новая роль",previousStatus:"Previous status / Прежний статус",status:"New status / Новый статус",expertId:"Expert ID / ID эксперта",invitationId:"Invitation ID / ID приглашения",customerAccountId:"Customer account ID / ID аккаунта клиента",requestId:"Project ID / ID проекта",providerStatus:"Mail provider status / Статус почтового сервиса"};
+ return labels[key]||String(key).replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+}
+function auditMetadataValue(key,value){
+ if(value===null||value===undefined||value==="")return "—";
+ if(key==="role"||key==="previousRole")return auditRoleLabel(value);
+ if(key==="status"||key==="previousStatus")return auditStatusLabel(value);
+ if(typeof value==="boolean")return value?"Yes / Да":"No / Нет";
+ if(typeof value==="object")return JSON.stringify(value);
+ return String(value);
+}
+function appendAuditDetails(cell,item,actionPair){
+ let metadata=null;
+ if(item.metadata_json){
+  try{metadata=typeof item.metadata_json==="string"?JSON.parse(item.metadata_json):item.metadata_json}catch{}
+ }
+ const summary=document.createElement("div");
+ summary.className="audit-summary";
+ let summaryText=actionPair[0];
+ if(metadata&&typeof metadata==="object"){
+  if(metadata.email)summaryText+=" · "+metadata.email;
+  if(metadata.previousStatus&&metadata.status)summaryText+=" · "+auditStatusLabel(metadata.previousStatus)+" → "+auditStatusLabel(metadata.status);
+  else if(metadata.status)summaryText+=" · "+auditStatusLabel(metadata.status);
+  if(metadata.previousRole&&metadata.role)summaryText+=" · "+auditRoleLabel(metadata.previousRole)+" → "+auditRoleLabel(metadata.role);
+  else if(metadata.role)summaryText+=" · "+auditRoleLabel(metadata.role);
+ }
+ summary.textContent=summaryText;
+ cell.append(summary);
+ if(metadata&&typeof metadata==="object"&&Object.keys(metadata).length){
+  const more=document.createElement("details");more.className="audit-more";
+  const toggle=document.createElement("summary");toggle.textContent="More details / Подробнее";more.append(toggle);
+  const list=document.createElement("dl");list.className="audit-meta-list";
+  for(const [key,value] of Object.entries(metadata)){
+   const term=document.createElement("dt");term.textContent=auditMetadataLabel(key);
+   const detail=document.createElement("dd");detail.textContent=auditMetadataValue(key,value);
+   list.append(term,detail);
+  }
+  more.append(list);
+  const raw=document.createElement("details");raw.className="audit-raw";
+  const rawToggle=document.createElement("summary");rawToggle.textContent="Technical data / Технические данные";raw.append(rawToggle);
+  const pre=document.createElement("pre");pre.textContent=JSON.stringify(metadata,null,2);raw.append(pre);
+  more.append(raw);cell.append(more);
+ }else if(item.metadata_json){
+  const fallback=document.createElement("details");fallback.className="audit-raw";
+  const toggle=document.createElement("summary");toggle.textContent="Technical data / Технические данные";fallback.append(toggle);
+  const pre=document.createElement("pre");pre.textContent=String(item.metadata_json);fallback.append(pre);cell.append(fallback);
+ }else{
+  const empty=document.createElement("span");empty.className="audit-empty";empty.textContent="No additional details / Нет дополнительных сведений";cell.append(empty);
+ }
+}
 async function loadAuditLog(){
  const section=document.getElementById('auditLogSection');
  const body=document.getElementById('auditLogTableBody');
@@ -321,14 +399,15 @@ async function loadAuditLog(){
   for(const item of events){
    const row=document.createElement('tr');
    const date=document.createElement('td');date.textContent=item.created_at||'—';
-   const email=document.createElement('td');email.textContent=item.actor_email||'System';
-   const role=document.createElement('td');role.textContent=item.actor_role||'—';
-   const action=document.createElement('td');action.textContent=item.action||'—';
-   const outcomeCell=document.createElement('td');const badge=document.createElement('span');badge.className='audit-outcome '+String(item.outcome||'').toLowerCase();badge.textContent=item.outcome||'unknown';outcomeCell.append(badge);
-   const details=document.createElement('td');details.className='audit-details';
-   if(item.metadata_json){
-    try{details.textContent=JSON.stringify(JSON.parse(item.metadata_json),null,2)}catch{details.textContent='Details unavailable'}
-   }else details.textContent='—';
+   const email=document.createElement('td');email.textContent=item.actor_email||'System / Система';
+   const role=document.createElement('td');role.textContent=auditRoleLabel(item.actor_role);
+   const action=document.createElement('td');
+   const actionPair=auditActionLabel(item.action);
+   const actionTitle=document.createElement('div');actionTitle.className='audit-action-title';actionTitle.textContent=actionPair[0];
+   const actionSub=document.createElement('div');actionSub.className='audit-action-subtitle';actionSub.textContent=actionPair[1]+' · '+String(item.action||'').replaceAll('_',' ');
+   action.append(actionTitle,actionSub);
+   const outcomeCell=document.createElement('td');const badge=document.createElement('span');badge.className='audit-outcome '+String(item.outcome||'').toLowerCase();badge.textContent=auditStatusLabel(item.outcome);outcomeCell.append(badge);
+   const details=document.createElement('td');details.className='audit-details';appendAuditDetails(details,item,actionPair);
    row.append(date,email,role,action,outcomeCell,details);body.append(row);
   }
  }catch(error){body.replaceChildren();setMessage(message,error.message,true)}
