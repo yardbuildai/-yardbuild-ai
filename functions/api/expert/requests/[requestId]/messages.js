@@ -44,18 +44,22 @@ export async function onRequestPost({ request, env, params }) {
   const id = crypto.randomUUID();
   await env.DB.batch([
     env.DB.prepare(
-      "INSERT INTO customer_request_messages (id, request_id, sender_type, sender_id, message) VALUES (?, ?, 'expert', ?, ?)"
-    ).bind(id, requestId, expert.id, message),
+      "INSERT INTO customer_request_messages (id, request_id, sender_type, sender_id, message) VALUES (?, ?, 'team', ?, ?)"
+    ).bind(id, requestId, 'expert:' + expert.id, message),
     env.DB.prepare(
       "UPDATE customer_requests SET updated_at = datetime('now'), status = CASE WHEN status = 'open' THEN 'in_progress' ELSE status END WHERE id = ?"
     ).bind(requestId)
   ]);
 
   const created = await env.DB.prepare(
-    `SELECT m.id, m.sender_type, m.sender_id, m.message, m.created_at,
+    `SELECT m.id,
+            CASE WHEN m.sender_type = 'team' AND m.sender_id LIKE 'expert:%' THEN 'expert'
+                 WHEN m.sender_type = 'team' THEN 'admin' ELSE m.sender_type END AS sender_type,
+            m.sender_id, m.message, m.created_at,
             e.full_name AS sender_name
        FROM customer_request_messages m
-       LEFT JOIN experts e ON e.id = m.sender_id AND m.sender_type = 'expert'
+       LEFT JOIN experts e ON e.id = substr(m.sender_id, 8)
+            AND m.sender_type = 'team' AND m.sender_id LIKE 'expert:%'
       WHERE m.id = ?`
   ).bind(id).first();
 
