@@ -82,7 +82,7 @@ function setCabinetMode(mode){
  document.getElementById('newProjectButton').hidden=expertMode;
  document.getElementById('requestsMessage').hidden=expertMode;
  document.querySelector('.request-columns').hidden=expertMode;
- document.querySelector('#customerWorkspace .workspace-heading h3').textContent=tr(expertMode?'expertWorkspaceTitle':'requestsTitle');
+ document.querySelector('#customerWorkspace .workspace-heading h3').textContent=tr(expertMode?'expertWorkspaceTitle':'projectsTitle');
  document.getElementById('refreshRequests').hidden=expertMode;
  document.getElementById('clientModeButton').classList.toggle('active',!expertMode);
  document.getElementById('expertModeButton').classList.toggle('active',expertMode);
@@ -108,7 +108,7 @@ function makeExpertRequestCard(item){
  const button=document.createElement('button');button.type='button';
  button.className='request-card'+(item.id===activeExpertRequestId?' active':'');
  const title=document.createElement('strong');title.textContent=item.title||'Project';
- const number=document.createElement('span');number.className='project-number-label';number.textContent=/^YB-\\d{4}-\\d{4,}$/.test(item.project_number||'')?item.project_number:'';
+ const number=document.createElement('span');number.className='project-number-label';number.textContent=/^YB-\d{4}-\d{4,}$/.test(item.project_number||'')?item.project_number:'';
  const meta=document.createElement('span');meta.className='request-card-meta';
  meta.textContent=tr(statusKey(item.status))+' · '+formatRequestDate(item.updated_at||item.created_at);
  if(number.textContent)button.append(number);
@@ -144,7 +144,7 @@ async function openExpertRequest(id){
  try{
   const response=await fetch('/api/expert/requests/'+encodeURIComponent(id),{credentials:'same-origin',cache:'no-store'});
   const data=await response.json();if(!response.ok)throw new Error(data.error||tr('loadFailed'));
-  document.getElementById('expertDetailTitle').textContent=((/^YB-\\d{4}-\\d{4,}$/.test(data.request.project_number||''))?data.request.project_number+' · ':'')+data.request.title;
+  document.getElementById('expertDetailTitle').textContent=((/^YB-\d{4}-\d{4,}$/.test(data.request.project_number||''))?data.request.project_number+' · ':'')+data.request.title;
   document.getElementById('expertDetailDescription').textContent=data.request.description;
   const status=document.getElementById('expertDetailStatus');status.textContent=tr(statusKey(data.request.status));status.className='request-status '+data.request.status;
   const messages=document.getElementById('expertRequestMessages');messages.replaceChildren();
@@ -169,7 +169,7 @@ const formatRequestDate=(value)=>{if(!value)return '';const date=new Date(value.
 function makeRequestCard(item){
  const button=document.createElement('button');button.type='button';button.className='request-card'+(item.id===activeRequestId?' active':'');
  const title=document.createElement('strong');title.textContent=item.title||'Project';
- const number=document.createElement('span');number.className='project-number-label';number.textContent=/^YB-\\d{4}-\\d{4,}$/.test(item.project_number||'')?item.project_number:'';
+ const number=document.createElement('span');number.className='project-number-label';number.textContent=/^YB-\d{4}-\d{4,}$/.test(item.project_number||'')?item.project_number:'';
  const meta=document.createElement('span');meta.className='request-card-meta';meta.textContent=tr(statusKey(item.status))+' · '+formatRequestDate(item.updated_at||item.created_at);
  if(number.textContent)button.append(number);button.append(title,meta);button.addEventListener('click',()=>openCustomerRequest(item.id));return button;
 }
@@ -193,7 +193,7 @@ async function openCustomerRequest(id){
  try{
   const response=await fetch('/api/requests/'+encodeURIComponent(id),{credentials:'same-origin'});
   const data=await response.json();if(!response.ok)throw new Error(data.error||tr('loadFailed'));
-  document.getElementById('detailTitle').textContent=((/^YB-\\d{4}-\\d{4,}$/.test(data.request.project_number||''))?data.request.project_number+' · ':'')+data.request.title;
+  document.getElementById('detailTitle').textContent=((/^YB-\d{4}-\d{4,}$/.test(data.request.project_number||''))?data.request.project_number+' · ':'')+data.request.title;
   document.getElementById('detailDescription').textContent=data.request.description;
   const status=document.getElementById('detailStatus');status.textContent=tr(statusKey(data.request.status));status.className='request-status '+data.request.status;
   const documentList=document.getElementById('requestDocuments');documentList.replaceChildren();
