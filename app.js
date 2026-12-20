@@ -525,7 +525,9 @@ function prepareAiProjectDraft(){
 function restorePendingAiProject(){
  let draft;
  try{draft=JSON.parse(sessionStorage.getItem('yb_pending_ai_project')||'null')}catch{}
- if(!draft||signedInPanel.hidden||!document.getElementById('customerWorkspace')||activeCabinetMode==='expert')return;
+ if(!draft||signedInPanel.hidden||!document.getElementById('customerWorkspace'))return;
+ if(activeCabinetMode==='expert'&&accountRoles.includes('client'))setCabinetMode('client');
+ if(activeCabinetMode==='expert')return;
  document.getElementById('newProjectButton').click();
  document.getElementById('requestTitle').value=draft.title||guestAiLanguage().projectTitle;
  document.getElementById('requestDescription').value=draft.description||'';
