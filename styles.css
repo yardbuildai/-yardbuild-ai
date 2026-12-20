@@ -237,3 +237,9 @@
 #guestAiSend:disabled{opacity:.6;cursor:wait}
 @media(max-width:850px){.ai-consultation{grid-template-columns:1fr}.ai-chat-panel{width:100%}}
 @media(max-width:520px){.ai-chat-panel{padding:12px}.guest-ai-actions{align-items:stretch}.guest-ai-actions>*{flex:1}.guest-ai-photo-count{flex-basis:100%}}
+
+
+.ai-project-handoff{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.ai-project-handoff button{min-height:42px}
+.ai-project-handoff-note{margin:0;color:var(--muted);font-size:11px;line-height:1.5;max-width:360px}
+@media(max-width:760px){.ai-project-handoff{align-items:stretch}.ai-project-handoff button{width:100%}.ai-project-handoff-note{max-width:none}}
