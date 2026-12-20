@@ -16,10 +16,12 @@ export async function onRequestGet({ request, env, params }) {
   if (!owned) return json({ ok: false, error: "Request not found" }, 404);
 
   const result = await env.DB.prepare(
-    `SELECT id, sender_type, message, created_at
-       FROM customer_request_messages
-      WHERE request_id = ?
-      ORDER BY created_at ASC
+    `SELECT m.id, m.sender_type, m.sender_id, m.message, m.created_at,
+            e.full_name AS sender_name
+       FROM customer_request_messages m
+       LEFT JOIN experts e ON e.id = m.sender_id AND m.sender_type = 'expert'
+      WHERE m.request_id = ?
+      ORDER BY m.created_at ASC
       LIMIT 500`
   ).bind(requestId).all();
 
