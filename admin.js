@@ -49,6 +49,62 @@ async function loadAssignments(){
   }
  }catch(error){setMessage(message,error.message,true)}
 }
+async function loadClientRequests(){
+ const body=document.getElementById('clientRequestsTableBody');
+ if(!body)return;
+ body.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=5;cell.textContent='Loading client requests…';loading.append(cell);body.append(loading);
+ const message=document.getElementById('clientRequestsMessage');setMessage(message,'');
+ document.getElementById('clientRequestDetails').hidden=true;
+ try{
+  const data=await readJson(await fetch('/api/admin/requests',{credentials:'same-origin',cache:'no-store'}));
+  body.replaceChildren();
+  const requests=Array.isArray(data.requests)?data.requests:[];
+  if(!requests.length){const row=document.createElement('tr');const empty=document.createElement('td');empty.colSpan=5;empty.textContent='No client requests have been received yet.';row.append(empty);body.append(row);return}
+  for(const item of requests){
+   const row=document.createElement('tr');
+   const title=document.createElement('td');const open=document.createElement('button');open.type='button';open.className='request-open-button';open.textContent=item.title||'Untitled request';open.addEventListener('click',()=>showClientRequest(item.id));title.append(open);
+   const client=document.createElement('td');client.textContent=item.customer_email||'—';
+   const status=document.createElement('td');const pill=document.createElement('span');pill.className='status-pill '+String(item.status||'').toLowerCase();pill.textContent=item.status||'Unknown';status.append(pill);
+   const expert=document.createElement('td');expert.textContent=item.expert_name||'Not assigned';
+   const updated=document.createElement('td');updated.textContent=item.updated_at||item.created_at||'—';
+   row.append(title,client,status,expert,updated);body.append(row);
+  }
+ }catch(error){body.replaceChildren();setMessage(message,error.message,true)}
+}
+async function showClientRequest(requestId){
+ const panel=document.getElementById('clientRequestDetails');
+ const message=document.getElementById('clientRequestsMessage');
+ panel.hidden=false;setMessage(message,'Loading request…');
+ try{
+  const data=await readJson(await fetch('/api/admin/requests/'+encodeURIComponent(requestId),{credentials:'same-origin',cache:'no-store'}));
+  const item=data.request;
+  document.getElementById('clientRequestTitle').textContent=item.title||'Client request';
+  document.getElementById('clientRequestMeta').textContent=(item.customer_email||'')+' · Created '+(item.created_at||'');
+  document.getElementById('clientRequestStatus').textContent=item.status||'Unknown';
+  document.getElementById('clientRequestStatus').className='status-pill '+String(item.status||'').toLowerCase();
+  document.getElementById('clientRequestDescription').textContent=item.description||'No description provided.';
+  document.getElementById('clientRequestAssignment').textContent=data.assignment?'Assigned to: '+data.assignment.expert_name+' ('+data.assignment.expert_email+') · '+data.assignment.status:'No expert assigned yet.';
+  const docs=document.getElementById('clientRequestDocuments');docs.replaceChildren();
+  const documents=Array.isArray(data.documents)?data.documents:[];
+  if(!documents.length)docs.textContent='No attachments.';
+  for(const doc of documents){
+   const link=document.createElement('a');link.className='document-link';link.href='/api/admin/requests/'+encodeURIComponent(requestId)+'/documents/'+encodeURIComponent(doc.id);link.textContent=doc.file_name+' · '+Math.ceil((doc.file_size||0)/1024)+' KB';link.target='_blank';link.rel='noopener';docs.append(link);
+  }
+  const messages=document.getElementById('clientRequestMessages');messages.replaceChildren();
+  for(const entry of (Array.isArray(data.messages)?data.messages:[])){
+   const bubble=document.createElement('article');bubble.className='conversation-message '+(entry.sender_type==='team'?'from-team':'from-customer');
+   const label=document.createElement('strong');label.textContent=entry.sender_type==='team'?'YARD BUILD AI team':entry.sender_type==='system'?'System':'Client';
+   const body=document.createElement('p');body.textContent=entry.message||'';
+   const time=document.createElement('time');time.textContent=entry.created_at||'';
+   bubble.append(label,body,time);messages.append(bubble);
+  }
+  document.getElementById('clientRequestReplyForm').dataset.requestId=requestId;
+  document.getElementById('clientRequestReply').value='';
+  setMessage(document.getElementById('clientRequestReplyMessage'),'');
+  setMessage(message,'');
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(error){setMessage(message,error.message,true)}
+}
 async function loadExperts(){
  tableBody.replaceChildren();const loading=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=5;cell.textContent='Loading experts…';loading.append(cell);tableBody.append(loading);
  setMessage(registryMessage,'');
@@ -149,7 +205,7 @@ document.getElementById('assignRequestForm').addEventListener('submit',async eve
  }catch(error){setMessage(message,error.message,true)}
  finally{button.disabled=false}
 });
-document.getElementById('refreshAssignments').addEventListener('click',loadAssignments);
+document.getElementById('refreshAssignments').addEventListener('click',loadAssignments);\ndocument.getElementById('refreshClientRequests').addEventListener('click',loadClientRequests);\ndocument.getElementById('clientRequestReplyForm').addEventListener('submit',async event=>{\n event.preventDefault();const form=event.currentTarget;const requestId=form.dataset.requestId;const field=document.getElementById('clientRequestReply');const button=form.querySelector('button[type=\"submit\"]');const message=document.getElementById('clientRequestReplyMessage');\n if(!requestId)return;button.disabled=true;setMessage(message,'');\n try{await readJson(await fetch('/api/admin/requests/'+encodeURIComponent(requestId),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({message:field.value.trim()})}));field.value='';setMessage(message,'Reply sent to the client.');await showClientRequest(requestId);await loadClientRequests();}\n catch(error){setMessage(message,error.message,true)}finally{button.disabled=false}\n});
 
 document.getElementById('signOutButton').addEventListener('click',async()=>{
  const button=document.getElementById('signOutButton');button.disabled=true;
