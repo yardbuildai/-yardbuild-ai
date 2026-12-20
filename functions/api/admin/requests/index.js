@@ -1,13 +1,12 @@
-import { currentAdmin, json } from "../_auth.js";
+import { canAccess, currentAdmin, json } from "../_auth.js";
 import { ensureProjectNumbers } from "../../_project-numbers.js";
 
-const canManage = (admin) => ["super_admin", "admin"].includes(admin?.role);
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Client request service is unavailable" }, 503);
   const admin = await currentAdmin(request, env);
   if (!admin) return json({ ok: false, authenticated: false }, 401);
-  if (!canManage(admin)) return json({ ok: false, error: "Insufficient permissions" }, 403);
+  if (!canAccess(admin, "projects_read")) return json({ ok: false, error: "Insufficient permissions" }, 403);
   await ensureProjectNumbers(env.DB);
 
   try {
