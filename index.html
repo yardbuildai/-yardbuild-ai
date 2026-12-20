@@ -123,10 +123,6 @@
                   <article id="expertRequestDetail" hidden>
                     <div class="request-detail-heading"><div><span id="expertDetailStatus" class="request-status"></span><h4 id="expertDetailTitle"></h4></div></div>
                     <p id="expertDetailDescription" class="request-description"></p>
-                    <section class="request-documents expert-request-documents">
-                      <div class="messages-heading" data-i18n="documentsTitle">Attachments</div>
-                      <div id="expertRequestDocuments" class="request-documents-list"><p class="request-empty" data-i18n="documentsEmpty">No files attached yet.</p></div><form id="expertProjectUploadForm" class="request-create-attachments expert-project-upload"><label for="expertProjectFile">Add a photo or document to this project</label><input id="expertProjectFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><button type="submit" class="account-primary-button">Upload to project</button><p id="expertProjectUploadMessage" class="account-message" role="status" aria-live="polite"></p></form>
-                    </section>
                     <div class="messages-heading" data-i18n="conversationTitle">Conversation</div>
                     <div id="expertRequestMessages" class="request-messages"></div>
                     <form id="expertMessageForm" class="new-message-form expert-message-form">
@@ -135,6 +131,10 @@
                       <button class="button button-orange" type="submit" data-i18n="sendMessage">Send message</button>
                       <p id="expertMessageFeedback" class="account-message" role="status" aria-live="polite"></p>
                     </form>
+                    <section class="request-documents expert-request-documents">
+                      <div class="messages-heading" data-i18n="documentsTitle">Attachments</div>
+                      <div id="expertRequestDocuments" class="request-documents-list"><p class="request-empty" data-i18n="documentsEmpty">No files attached yet.</p></div><form id="expertProjectUploadForm" class="request-create-attachments expert-project-upload"><label for="expertProjectFile">Add a photo or document to this project</label><input id="expertProjectFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><button type="submit" class="account-primary-button">Upload to project</button><p id="expertProjectUploadMessage" class="account-message" role="status" aria-live="polite"></p></form>
+                    </section>
                     <p class="expert-readonly-note" data-i18n="expertReadOnlyNote">Project files are view-only. Downloading customer files is not available.</p>
                   </article>
                 </div>
@@ -169,6 +169,14 @@
                 <div id="requestDetail" hidden>
                   <div class="request-detail-heading"><div><span id="detailStatus" class="request-status"></span><h4 id="detailTitle"></h4></div><button id="backToRequests" class="account-text-button" type="button" data-i18n="backToRequests">Back to list</button></div>
                   <p id="detailDescription" class="request-description"></p>
+                  <div class="messages-heading" data-i18n="conversationTitle">Conversation</div>
+                  <div id="requestMessages" class="request-messages"></div>
+                  <form id="newMessageForm" class="new-message-form">
+                    <label for="requestMessage" data-i18n="messageLabel">Your message</label>
+                    <textarea id="requestMessage" rows="3" maxlength="5000" required></textarea>
+                    <button class="button button-orange" type="submit" data-i18n="sendMessage">Send message</button>
+                  </form>
+                  <p id="closedRequestNote" class="request-empty" hidden data-i18n="closedRequestNote">This request is closed. You cannot send new messages.</p>
                   <section class="request-documents">
                     <div class="messages-heading" data-i18n="documentsTitle">Attachments</div>
                     <div id="requestDocuments" class="request-documents-list"><p class="request-empty" data-i18n="documentsEmpty">No files attached yet.</p></div>
@@ -179,14 +187,6 @@
                     </form>
                     <p id="documentUploadMessage" class="account-message" role="status" aria-live="polite"></p>
                   </section>
-                  <div class="messages-heading" data-i18n="conversationTitle">Conversation</div>
-                  <div id="requestMessages" class="request-messages"></div>
-                  <form id="newMessageForm" class="new-message-form">
-                    <label for="requestMessage" data-i18n="messageLabel">Your message</label>
-                    <textarea id="requestMessage" rows="3" maxlength="5000" required></textarea>
-                    <button class="button button-orange" type="submit" data-i18n="sendMessage">Send message</button>
-                  </form>
-                  <p id="closedRequestNote" class="request-empty" hidden data-i18n="closedRequestNote">This request is closed. You cannot send new messages.</p>
                 </div>
               </div>
             </div>
