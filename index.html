@@ -68,7 +68,28 @@
       </div>
     </section>
 
-    <section class="ai-strip" id="ai"><div><p class="eyebrow" data-i18n="aiEyebrow">START WITH A QUESTION</p><h2 data-i18n="aiTitle">Not sure where to begin?</h2><p data-i18n="aiText">Tell us what you want to improve or share photos. The AI consultant will help organise the next steps.</p></div><a class="button button-orange" href="mailto:hello@yardbuildai.online?subject=AI%20Consultation" data-i18n="aiStart">Start a consultation</a></section>
+    <section class="ai-strip ai-consultation" id="ai">
+  <div class="ai-consultation-intro">
+    <p class="eyebrow" data-i18n="aiEyebrow">START WITH A QUESTION</p>
+    <h2 data-i18n="aiTitle">Not sure where to begin?</h2>
+    <p data-i18n="aiText">Tell us what you want to improve or share photos. The AI consultant will help organise the next steps.</p>
+    <p class="ai-guest-note" data-ai-copy="guest">You can talk to the AI consultant and share photos without creating a project or registering.</p>
+  </div>
+  <div class="ai-chat-panel">
+    <div class="ai-chat-heading"><strong data-ai-copy="title">YARD BUILD AI Consultant</strong><span data-ai-copy="guestBadge">Guest consultation · No registration</span></div>
+    <div id="guestAiMessages" class="guest-ai-messages" aria-live="polite"><div class="guest-ai-bubble assistant" data-ai-copy="welcome">Hello! Tell me what you would like to repair or improve. You can also attach photos of the property.</div></div>
+    <form id="guestAiForm" class="guest-ai-form">
+      <textarea id="guestAiInput" rows="3" maxlength="2500" required data-ai-placeholder="placeholder" placeholder="Describe the property and what you would like help with..."></textarea>
+      <div class="guest-ai-actions">
+        <label class="button button-upload guest-ai-upload" for="propertyPhotos"><span aria-hidden="true">⇧</span><span data-ai-copy="addPhotos">Add property photos</span></label>
+        <span id="guestAiPhotoCount" class="guest-ai-photo-count" aria-live="polite"></span>
+        <button id="guestAiSend" class="button button-orange" type="submit" data-ai-copy="send">Ask AI consultant</button>
+      </div>
+      <p id="guestAiStatus" class="guest-ai-status" role="status" aria-live="polite"></p>
+    </form>
+    <p class="guest-ai-privacy" data-ai-copy="privacy">This is a preliminary AI consultation, not a technical inspection. Your guest chat and photos are not saved as a project.</p>
+  </div>
+</section>
 
     <section class="section process" id="process"><div class="section-heading"><p class="eyebrow" data-i18n="processEyebrow">A SIMPLE PROCESS</p><h2 data-i18n="processTitle">From a question to a clear plan.</h2></div><div class="steps"><div><b>01</b><h3 data-i18n="step1">Share the situation</h3><p data-i18n="step1Text">Describe the issue or upload property photos.</p></div><div><b>02</b><h3 data-i18n="step2">Explore the options</h3><p data-i18n="step2Text">Clarify needs and priorities with a consultant.</p></div><div><b>03</b><h3 data-i18n="step3">Talk to our team</h3><p data-i18n="step3Text">Send an enquiry for review by our team.</p></div></div></section>
 
