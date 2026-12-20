@@ -400,6 +400,14 @@ document.getElementById('newRequestForm').addEventListener('submit',async event=
   }
   progressBar.value=100;progressLabel.textContent=tr('requestUploadDone');
   form.reset();
+  if(data.consultation_transferred){
+   sessionStorage.removeItem('yb_pending_ai_project');
+   guestAiHistory.splice(0,guestAiHistory.length);
+   guestAiConversationId=crypto.randomUUID();
+   sessionStorage.setItem('yb_guest_ai_conversation_id',guestAiConversationId);
+   guestAiMessages.replaceChildren();
+   document.getElementById('guestAiCreateProject').hidden=true;
+  }
   isCreatingProject=false;form.hidden=true;
   await loadCustomerRequests();
   if(data.request?.id)await openCustomerRequest(data.request.id);
