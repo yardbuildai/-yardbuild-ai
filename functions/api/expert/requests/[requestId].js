@@ -33,10 +33,12 @@ export async function onRequestGet({ request, env, params }) {
 
   const [messages, documents] = await Promise.all([
     env.DB.prepare(
-      `SELECT m.sender_type, m.sender_id, m.message, m.created_at,
-              e.full_name AS sender_name
+      `SELECT CASE WHEN m.sender_type = 'team' AND m.sender_id LIKE 'expert:%' THEN 'expert'
+                   WHEN m.sender_type = 'team' THEN 'admin' ELSE m.sender_type END AS sender_type,
+              m.sender_id, m.message, m.created_at, e.full_name AS sender_name
          FROM customer_request_messages m
-         LEFT JOIN experts e ON e.id = m.sender_id AND m.sender_type = 'expert'
+         LEFT JOIN experts e ON e.id = substr(m.sender_id, 8)
+              AND m.sender_type = 'team' AND m.sender_id LIKE 'expert:%'
         WHERE m.request_id = ?
         ORDER BY m.created_at ASC
         LIMIT 300`
