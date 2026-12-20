@@ -93,9 +93,12 @@
           <p data-i18n="signedInAs">Signed in as</p><strong id="signedInEmail"></strong>
           <button class="button button-orange" id="signOutButton" type="button" data-i18n="signOut">Sign out</button>
           <section class="customer-workspace" id="customerWorkspace" hidden>
-            <div class="workspace-heading">
-              <div><p class="eyebrow" data-i18n="requestsEyebrow">CUSTOMER AREA</p><h3 data-i18n="requestsTitle">My requests</h3></div>
-              <button class="account-text-button" id="refreshRequests" type="button" data-i18n="refreshRequests">Refresh</button>
+            <div class="workspace-heading projects-workspace-heading">
+              <div><p class="eyebrow" data-i18n="requestsEyebrow">CUSTOMER AREA</p><h3 data-i18n="projectsTitle">My projects</h3></div>
+              <div class="projects-heading-actions">
+                <button class="account-text-button" id="refreshRequests" type="button" data-i18n="refreshRequests">Refresh</button>
+                <button class="button button-orange" id="newProjectButton" type="button" data-i18n="newProjectButton">+ New project</button>
+              </div>
             </div>
             <div id="accountRoleBar" class="account-role-bar" hidden>
               <span data-i18n="roleModeLabel">Workspace</span>
@@ -128,7 +131,7 @@
               </div>
               <p id="expertRequestsMessage" class="account-message" role="status" aria-live="polite"></p>
             </section>
-            <form id="newRequestForm" class="request-create-form">
+            <form id="newRequestForm" class="request-create-form project-create-form" hidden>
               <h4 data-i18n="newRequestTitle">Create a new request</h4>
               <label for="requestTitle" data-i18n="requestTitleLabel">Subject</label>
               <input id="requestTitle" name="title" type="text" minlength="3" maxlength="120" required>
@@ -143,16 +146,16 @@
                 <div class="request-upload-progress-track"><progress id="requestUploadProgressBar" max="100" value="0"></progress></div>
                 <span id="requestUploadProgressLabel" role="status" aria-live="polite"></span>
               </div>
-              <button class="button button-orange" type="submit" data-i18n="createRequest">Send request</button>
+              <div class="project-form-actions"><button class="button button-orange" type="submit" data-i18n="createRequest">Create project</button><button class="account-text-button" id="cancelNewProject" type="button" data-i18n="cancelProject">Cancel</button></div>
             </form>
             <p id="requestsMessage" class="account-message" role="status" aria-live="polite"></p>
             <div class="request-columns">
               <div class="request-list-panel">
-                <h4 data-i18n="requestsListTitle">Your requests</h4>
+                <h4 data-i18n="projectsListTitle">Your projects</h4>
                 <div id="requestsList" class="requests-list"><p class="request-empty" data-i18n="requestsLoading">Loading requests…</p></div>
               </div>
               <div class="request-detail-panel" id="requestDetailPanel">
-                <div id="requestDetailEmpty" class="request-empty" data-i18n="selectRequest">Select a request to view its details and messages.</div>
+                <div id="requestDetailEmpty" class="request-empty project-detail-placeholder" data-i18n="selectProject">Select a project to view its details and conversation.</div>
                 <div id="requestDetail" hidden>
                   <div class="request-detail-heading"><div><span id="detailStatus" class="request-status"></span><h4 id="detailTitle"></h4></div><button id="backToRequests" class="account-text-button" type="button" data-i18n="backToRequests">Back to list</button></div>
                   <p id="detailDescription" class="request-description"></p>
