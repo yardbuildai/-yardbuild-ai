@@ -31,15 +31,28 @@ export async function onRequestGet({ request, env, params }) {
   // Assignment ownership is checked before any request content is returned.
   if (!item) return json({ ok: false, error: "Request not found" }, 404);
 
-  const messages = await env.DB.prepare(
-    `SELECT sender_type, message, created_at
-       FROM customer_request_messages
-      WHERE request_id = ?
-      ORDER BY created_at ASC
-      LIMIT 300`
-  ).bind(requestId).all();
+  const [messages, documents] = await Promise.all([
+    env.DB.prepare(
+      `SELECT sender_type, message, created_at
+         FROM customer_request_messages
+        WHERE request_id = ?
+        ORDER BY created_at ASC
+        LIMIT 300`
+    ).bind(requestId).all(),
+    env.DB.prepare(
+      `SELECT id, file_name, mime_type, file_size, encryption_status, created_at
+         FROM customer_request_documents
+        WHERE request_id = ?
+        ORDER BY created_at ASC`
+    ).bind(requestId).all()
+  ]);
 
-  // Expert view is intentionally read-only: no customer identity, document
-  // metadata, storage keys, or download endpoints are exposed here.
-  return json({ ok: true, request: item, messages: messages.results || [] });
+  // Experts may view project attachments, but receive no storage keys or
+  // download links. The separate preview endpoint re-checks assignment access.
+  return json({
+    ok: true,
+    request: item,
+    messages: messages.results || [],
+    documents: documents.results || []
+  });
 }
