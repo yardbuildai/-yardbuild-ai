@@ -9,6 +9,26 @@ const tableBody=document.getElementById('expertsTableBody');
 const codeNotice=document.getElementById('codeNotice');
 const setMessage=(node,message,isError=false)=>{node.textContent=message;node.classList.toggle('error',isError)};
 async function readJson(response){let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||'The request could not be completed.');return data}
+function applyRoleAccess(role){
+ const canManageWork=['super_admin','admin'].includes(role);
+ const canSupport=['super_admin','admin','support'].includes(role);
+ const adminManagement=document.getElementById('administratorManagement');
+ const assignmentSection=document.getElementById('refreshAssignments')?.closest('.registry');
+ const expertRegistry=document.getElementById('refreshExperts')?.closest('.registry');
+ const addExpertSection=document.getElementById('createExpertForm')?.closest('.registry');
+ const projectSection=document.querySelector('.client-requests');
+ const contentNotice=document.getElementById('contentManagerNotice');
+ if(adminManagement)adminManagement.hidden=role!=='super_admin';
+ if(assignmentSection)assignmentSection.hidden=!canManageWork;
+ if(expertRegistry)expertRegistry.hidden=!canManageWork;
+ if(addExpertSection)addExpertSection.hidden=!canManageWork;
+ if(projectSection)projectSection.hidden=!canSupport;
+ if(contentNotice)contentNotice.hidden=role!=='content_manager';
+ const uploadForm=document.getElementById('adminProjectUploadForm');
+ if(uploadForm)uploadForm.hidden=!canManageWork;
+ const replyForm=document.getElementById('clientRequestReplyForm');
+ if(replyForm)replyForm.hidden=!canSupport;
+}
 function showWorkspace(admin){
  window.currentAdminRole=admin.role;
  requestCodeForm.hidden=true;verifyCodeForm.hidden=true;adminWorkspace.hidden=false;
@@ -16,10 +36,13 @@ function showWorkspace(admin){
  document.getElementById('adminIdentity').textContent=admin.email;
  document.getElementById('adminRole').textContent='Role: '+admin.role;
  setMessage(adminMessage,'');
+ applyRoleAccess(admin.role);
  loadAdministrators();
- loadExperts();
- loadAssignments();
- loadClientRequests();
+ if(['super_admin','admin'].includes(admin.role)){
+  loadExperts();
+  loadAssignments();
+ }
+ if(['super_admin','admin','support'].includes(admin.role))loadClientRequests();
 }
 function showLogin(){
  // All sign-ins begin at the site's single Personal Cabinet entry point.
