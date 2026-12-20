@@ -46,55 +46,7 @@
           <button type="button" class="secondary-button" id="signOutButton">Sign out</button>
         </div>
 
-        <section class="registry">
-          <div class="registry-heading">
-            <div><p class="eyebrow">TEAM MANAGEMENT</p><h2>Add an expert</h2></div>
-          </div>
-          <form id="createExpertForm" class="admin-form" style="width:100%;max-width:680px;margin:18px 0 28px">
-            <label for="expertName">Full name</label>
-            <input id="expertName" name="full_name" type="text" minlength="2" maxlength="160" required>
-            <label for="expertEmail">Email address</label>
-            <input id="expertEmail" name="email" type="email" maxlength="254" required>
-            <label for="expertPhone">Phone (optional)</label>
-            <input id="expertPhone" name="phone" type="tel" maxlength="40">
-            <label for="expertSpecializations">Specialisations (comma-separated)</label>
-            <input id="expertSpecializations" name="specializations" type="text" maxlength="800" placeholder="Renovation, roofing, concrete restoration">
-            <button type="submit" class="primary-button">Create expert profile</button>
-            <p id="createExpertMessage" class="message" role="status" aria-live="polite"></p>
-          </form>
-        </section>
-
-
-
-        <section class="registry">
-          <div class="registry-heading">
-            <div><p class="eyebrow">WORK ALLOCATION</p><h2>Assign a request to an expert</h2></div>
-            <button type="button" class="secondary-button" id="refreshAssignments">Refresh</button>
-          </div>
-          <form id="assignRequestForm" class="admin-form" style="width:100%;max-width:680px;margin:18px 0 28px">
-            <label for="assignmentRequest">Customer request</label>
-            <select id="assignmentRequest" required></select>
-            <label for="assignmentExpert">Active expert</label>
-            <select id="assignmentExpert" required></select>
-            <button type="submit" class="primary-button">Assign request</button>
-            <p id="assignmentMessage" class="message" role="status" aria-live="polite"></p>
-          </form>
-        </section>
-
-        <section class="registry">
-          <div class="registry-heading">
-            <div><p class="eyebrow">ADMINISTRATION</p><h2>Expert registry</h2></div>
-            <button type="button" class="secondary-button" id="refreshExperts">Refresh</button>
-          </div>
-          <p id="registryMessage" class="message" role="status" aria-live="polite"></p>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Name</th><th>Email</th><th>Specialisations</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody id="expertsTableBody"><tr><td colspan="5">Loading experts…</td></tr></tbody>
-            </table>
-          </div>
-        </section>
-
+        
         <section class="registry client-requests">
           <div class="registry-heading">
             <div><p class="eyebrow">CUSTOMER SERVICE</p><h2>Client requests</h2></div>
@@ -128,6 +80,54 @@
             </div>
           </section>
         </section>
+
+        <section class="registry">
+          <div class="registry-heading">
+            <div><p class="eyebrow">WORK ALLOCATION</p><h2>Assign a request to an expert</h2></div>
+            <button type="button" class="secondary-button" id="refreshAssignments">Refresh</button>
+          </div>
+          <form id="assignRequestForm" class="admin-form" style="width:100%;max-width:680px;margin:18px 0 28px">
+            <label for="assignmentRequest">Customer request</label>
+            <select id="assignmentRequest" required></select>
+            <label for="assignmentExpert">Active expert</label>
+            <select id="assignmentExpert" required></select>
+            <button type="submit" class="primary-button">Assign request</button>
+            <p id="assignmentMessage" class="message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="registry">
+          <div class="registry-heading">
+            <div><p class="eyebrow">ADMINISTRATION</p><h2>Expert registry</h2></div>
+            <button type="button" class="secondary-button" id="refreshExperts">Refresh</button>
+          </div>
+          <p id="registryMessage" class="message" role="status" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Specialisations</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="expertsTableBody"><tr><td colspan="5">Loading experts…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="registry">
+          <div class="registry-heading">
+            <div><p class="eyebrow">TEAM MANAGEMENT</p><h2>Add an expert</h2></div>
+          </div>
+          <form id="createExpertForm" class="admin-form" style="width:100%;max-width:680px;margin:18px 0 28px">
+            <label for="expertName">Full name</label>
+            <input id="expertName" name="full_name" type="text" minlength="2" maxlength="160" required>
+            <label for="expertEmail">Email address</label>
+            <input id="expertEmail" name="email" type="email" maxlength="254" required>
+            <label for="expertPhone">Phone (optional)</label>
+            <input id="expertPhone" name="phone" type="tel" maxlength="40">
+            <label for="expertSpecializations">Specialisations (comma-separated)</label>
+            <input id="expertSpecializations" name="specializations" type="text" maxlength="800" placeholder="Renovation, roofing, concrete restoration">
+            <button type="submit" class="primary-button">Create expert profile</button>
+            <p id="createExpertMessage" class="message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
       </section>
     </section>
     <footer>YARD BUILD AI · TEST ADMINISTRATION</footer>
