@@ -50,6 +50,14 @@ async function loadAssignments(){
   }
  }catch(error){setMessage(message,error.message,true)}
 }
+function displayProjectNumber(item){
+ const stored=String(item?.project_number||'').trim();
+ if(stored)return stored;
+ const id=String(item?.id||'').replace(/[^a-f0-9]/gi,'').slice(0,8).toUpperCase();
+ const date=new Date(String(item?.created_at||'').replace(' ','T')+'Z');
+ const year=Number.isNaN(date.getTime())?new Date().getUTCFullYear():date.getUTCFullYear();
+ return id?'YB-'+year+'-L-'+id:'';
+}
 async function loadClientRequests(){
  const body=document.getElementById('clientRequestsTableBody');
  if(!body)return;
