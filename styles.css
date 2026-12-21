@@ -279,3 +279,12 @@
 .guest-ai-selected-card figcaption{padding:4px 5px;color:#647789;font-size:9px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .guest-ai-selected-note{margin:6px 0 0;color:#7a6870;font-size:10px;line-height:1.4}
 @media(max-width:520px){.guest-ai-selected-card{flex-basis:68px;width:68px}.guest-ai-selected-card img{width:68px;height:62px}}
+
+
+/* Optional voice controls: microphone input and spoken AI replies are independent. */
+.guest-ai-voice-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.guest-ai-voice-button{min-height:36px;padding:8px 13px;border:1px solid #cbd8e3;border-radius:8px;background:#f3f7fa;color:#173b59;font:700 12px 'DM Sans',Arial,sans-serif;cursor:pointer}
+.guest-ai-voice-button[aria-pressed="true"]{background:#fff0e5;border-color:#ef8a32;color:#9a4c08}
+.guest-ai-speak-toggle{display:inline-flex;align-items:center;gap:6px;color:#42586c;font-size:12px;cursor:pointer}
+.guest-ai-speak-toggle input{accent-color:#e87512;width:15px;height:15px}
+.guest-ai-voice-hint{flex-basis:100%;color:#7a8793;font-size:10px;line-height:1.4}
