@@ -80,6 +80,11 @@
     <div id="guestAiMessages" class="guest-ai-messages" aria-live="polite"><div class="guest-ai-bubble assistant" data-ai-copy="welcome">Hello! Tell me what you would like to repair or improve. You can also attach photos of the property.</div></div>
     <form id="guestAiForm" class="guest-ai-form">
       <textarea id="guestAiInput" rows="3" maxlength="2500" data-ai-placeholder="placeholder" placeholder="Describe the property and what you would like help with..."></textarea>
+      <div class="guest-ai-voice-controls">
+        <button id="guestAiMic" class="guest-ai-voice-button" type="button" aria-pressed="false" data-ai-copy="voiceStart">🎙 Speak</button>
+        <label class="guest-ai-speak-toggle"><input id="guestAiSpeakReplies" type="checkbox"> <span data-ai-copy="speakReplies">Read AI replies aloud</span></label>
+        <span id="guestAiVoiceHint" class="guest-ai-voice-hint" data-ai-copy="voiceHint">Voice input is optional. Audio is transcribed to text.</span>
+      </div>
       <div id="guestAiSelectedPreview" class="guest-ai-selected-preview" hidden aria-live="polite"></div>
       <div class="guest-ai-actions">
         <label class="button button-upload guest-ai-upload" for="propertyPhotos"><span aria-hidden="true">⇧</span><span data-ai-copy="addPhotos">Add property photos</span></label>
